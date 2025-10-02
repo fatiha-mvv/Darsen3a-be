@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: Darsen3a_BD
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: smia2003
+      POSTGRES_DB: Darsen3a_DB
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: Darsen3a_pgAdmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    networks:
+      - app-network
+    depends_on:
+      - postgres
+
+  # ===========================================
+  # NestJS Application
+  # ===========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: Darsen3a_be
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: smia2003
+      DATABASE_NAME: Darsen3a_DB
+      PORT: 4000
+    volumes:
+      # Hot-reload: synchronise le code local avec le container
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "${APP_PORT:-4000}:4000"
+    networks:
+      - app-network
+    command: npm run start:dev
+
+# ===========================================
+# Volumes persistants
+# ===========================================
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# ===========================================
+# Réseau interne
+# ===========================================
+networks:
+  app-network:
+    driver: bridge

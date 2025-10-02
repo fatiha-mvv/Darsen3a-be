@@ -1,0 +1,88 @@
+# .github/workflows/cd.yml
+# Ce fichier s'exécute UNIQUEMENT sur la branche master
+# Il valide que tout est prêt pour la production (sans déploiement automatique)
+
+name: CD - Production Validation
+
+on:
+  push:
+    branches: [ "master" ]  # SEULEMENT sur master
+  workflow_dispatch:  # Permet le déclenchement manuel
+
+jobs:
+  production-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Récupérer le code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # 2️⃣ Installer Node.js avec cache
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      # 3️⃣ Installer les dépendances
+      - name: Install dependencies
+        run: npm ci
+
+      # 4️⃣ Vérifier le code avec le linter
+      - name: Run linter
+        run: npm run lint
+
+      # 5️⃣ Builder l'application en mode production
+      - name: Build NestJS app (production)
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      # 6️⃣ Lancer tous les tests
+      - name: Run all tests
+        run: npm run test
+
+      # 7️⃣ Créer un tag de version
+      - name: Create version tag
+        run: |
+          VERSION=$(date +'%Y.%m.%d')-${GITHUB_SHA::7}
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "📦 Version: $VERSION"
+
+      # 8️⃣ Créer un artifact du build
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: nestjs-production-build
+          path: |
+            dist/
+            package.json
+            package-lock.json
+            node_modules/
+          retention-days: 30
+
+      # 9️⃣ Résumé
+      - name: Production summary
+        run: |
+          echo "## ✅ Code validé pour la production!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📦 Informations:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version:** ${{ env.VERSION }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** master" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### ✅ Validations passées:" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Linter" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Build production" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Tests" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📥 Prêt pour déploiement manuel:" >> $GITHUB_STEP_SUMMARY
+          echo "Téléchargez l'artifact \`nestjs-production-build\` pour déployer localement" >> $GITHUB_STEP_SUMMARY
+
+      # 🔟 Notification de succès
+      - name: Success notification
+        run: |
+          echo "✅ Master validé avec succès!"
+          echo "📦 Version: ${{ env.VERSION }}"
+          echo "🚀 Prêt pour déploiement manuel"
