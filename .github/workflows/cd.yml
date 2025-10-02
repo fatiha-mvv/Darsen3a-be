@@ -16,11 +16,11 @@ jobs:
     steps:
       # 1️⃣ Récupérer le code
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       # 2️⃣ Installer Node.js avec cache
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
           cache: 'npm'
@@ -52,7 +52,7 @@ jobs:
 
       # 8️⃣ Créer un artifact du build
       - name: Upload build artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: nestjs-production-build
           path: |
