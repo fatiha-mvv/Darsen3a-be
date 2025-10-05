@@ -10,8 +10,8 @@ import { RolesGuard } from './guards/roles.guard';
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'secretKey', // mettre dans .env
-      signOptions: { expiresIn: '1h' },
+      secret: process.env.JWT_SECRET || 'secretKey',
+      signOptions: { expiresIn: '2h' }, // Access token court
     }),
   ],
   providers: [AuthService, SupabaseService ,JwtAuthGuard,
