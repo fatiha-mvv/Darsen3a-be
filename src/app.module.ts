@@ -35,9 +35,19 @@
 import { Module } from '@nestjs/common';
 import { CompteModule } from './modules/compte/compte.module';
 import { AuthModule } from './modules/auth/auth.module';
-
+import { SpecialitesModule } from './modules/specialites/specialites.module';
+import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; // ← Ajout
+import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajout
+import { StudentModule } from './modules/users/student/student.module';
 
 @Module({
-  imports: [AuthModule,CompteModule],
+  imports: [
+    AuthModule,
+    CompteModule,
+    SpecialitesModule,
+    HeuresMeetingModule,
+    UsersModule,  // ← Ajout
+    StudentModule
+  ],
 })
 export class AppModule {}
