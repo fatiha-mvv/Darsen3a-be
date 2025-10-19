@@ -4,6 +4,7 @@ import * as dotenv from 'dotenv';
 
 async function bootstrap() {
   dotenv.config(); // charge ton .env ici
+
   const app = await NestFactory.create(AppModule);
 
   // Autoriser les requêtes du front (Next.js sur localhost:3000)
