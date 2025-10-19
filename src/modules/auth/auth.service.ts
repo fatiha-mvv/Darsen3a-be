@@ -9,6 +9,7 @@ export class AuthService {
   constructor(
     private readonly supabaseService: SupabaseService,
     private readonly jwtService: JwtService
+    
   ) {}
 
   async login(dto: LoginDto) {
