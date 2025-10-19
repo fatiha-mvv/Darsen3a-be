@@ -39,7 +39,7 @@ import { SpecialitesModule } from './modules/specialites/specialites.module';
 import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; // ← Ajout
 import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajout
 import { StudentModule } from './modules/users/student/student.module';
-
+import {WorkshopsModule} from './modules/workshops/workshops.module'
 @Module({
   imports: [
     AuthModule,
@@ -47,7 +47,8 @@ import { StudentModule } from './modules/users/student/student.module';
     SpecialitesModule,
     HeuresMeetingModule,
     UsersModule,  // ← Ajout
-    StudentModule
+    StudentModule,
+    WorkshopsModule
   ],
 })
 export class AppModule {}
