@@ -11,7 +11,7 @@ import { RolesGuard } from './guards/roles.guard';
   imports: [
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'secretKey',
-      signOptions: { expiresIn: '2h' }, // Access token court
+      signOptions: { expiresIn: '7d' }, // Access token court
     }),
   ],
   providers: [AuthService, SupabaseService ,JwtAuthGuard,
