@@ -1,0 +1,144 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { WorkshopsService } from './workshops.service';
+import { CreateWorkshopDto, UpdateWorkshopDto } from './dto/workshops.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+
+@Controller('api/workshops')
+@UseGuards(JwtAuthGuard)
+export class WorkshopsController {
+  constructor(private readonly workshopsService: WorkshopsService) {}
+
+  @Post()
+@UseInterceptors(
+  FileInterceptor('image', {
+    fileFilter: (req, file, cb) => {
+      if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+        return cb(
+          new BadRequestException('Seuls les fichiers image sont autorisés'),
+          false,
+        );
+      }
+      cb(null, true);
+    },
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB max
+    },
+  }),
+)
+async create(
+  @Body() body: any,
+  @Request() req,
+  @UploadedFile() image?: Express.Multer.File,
+) {
+  try {
+    console.log('👤 req.user:', req.user);
+    console.log('🖼️ Image reçue:', image ? {
+      originalname: image.originalname,
+      mimetype: image.mimetype,
+      size: image.size
+    } : 'AUCUNE IMAGE'); // ✅ LOG IMPORTANT
+
+    const idFormateur = req.user.sub || req.user.id;
+    
+    if (!idFormateur) {
+      throw new BadRequestException('ID formateur manquant');
+    }
+
+    const dto: CreateWorkshopDto = {
+      id_formateur: idFormateur,
+      id_specialite: parseInt(body.id_specialite),
+      titre_atelier: body.titre_atelier,
+      description_atelier: body.description_atelier,
+      date_debut_atelier: body.date_debut_atelier,
+      date_fin_atelier: body.date_fin_atelier,
+      adresse_atelier: body.adresse_atelier,
+      nombre_place_max: parseInt(body.nombre_place_max),
+      niveau_atelier: body.niveau_atelier,
+      prix_atelier: parseFloat(body.prix_atelier),
+      type_atelier: body.type_atelier,
+      date_creation_atelier: body.date_creation_atelier,
+    };
+
+    console.log('📝 DTO:', dto);
+
+    return await this.workshopsService.create(dto, image);
+  } catch (error: any) {
+    console.error('❌ Controller error:', error);
+    throw new BadRequestException(error.message || 'Création échouée');
+  }
+}
+
+  @Get('trainer/:idFormateur')
+  async findAllByTrainer(@Param('idFormateur') idFormateur: string) {
+    return this.workshopsService.findAllByTrainer(parseInt(idFormateur));
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.workshopsService.findOne(parseInt(id));
+  }
+
+  @Put(':id')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      fileFilter: (req, file, cb) => {
+        if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+          return cb(
+            new BadRequestException('Seuls les fichiers image sont autorisés'),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+      limits: {
+        fileSize: 5 * 1024 * 1024, // 5MB max
+      },
+    }),
+  )
+  async update(
+    @Param('id') id: string,
+    @Body() body: any,
+    @Request() req,
+    @UploadedFile() image?: Express.Multer.File,
+  ) {
+    try {
+      // Construction du DTO (seulement les champs fournis)
+      const dto: UpdateWorkshopDto = {};
+      
+      if (body.id_specialite) dto.id_specialite = parseInt(body.id_specialite);
+      if (body.titre_atelier) dto.titre_atelier = body.titre_atelier;
+      if (body.description_atelier) dto.description_atelier = body.description_atelier;
+      if (body.date_debut_atelier) dto.date_debut_atelier = body.date_debut_atelier;
+      if (body.date_fin_atelier) dto.date_fin_atelier = body.date_fin_atelier;
+      if (body.adresse_atelier) dto.adresse_atelier = body.adresse_atelier;
+      if (body.nombre_place_max) dto.nombre_place_max = parseInt(body.nombre_place_max);
+      if (body.niveau_atelier) dto.niveau_atelier = body.niveau_atelier;
+      if (body.prix_atelier) dto.prix_atelier = parseFloat(body.prix_atelier);
+      if (body.type_atelier) dto.type_atelier = body.type_atelier;
+
+      return await this.workshopsService.update(parseInt(id), dto, req.user.id, image);
+    } catch (error: any) {
+      console.error('Controller error:', error);
+      throw new BadRequestException(error.message || 'Modification de l\'atelier échouée');
+    }
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string, @Request() req) {
+    return this.workshopsService.remove(parseInt(id), req.user.id);
+  }
+}

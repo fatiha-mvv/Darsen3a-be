@@ -7,8 +7,7 @@ import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajo
 import { StudentModule } from './modules/users/student/student.module';
 import { AdminModule } from './modules/admin/admin.module'; // Import AdminModule
 import { ConfigModule } from '@nestjs/config';
-
-
+import {WorkshopsModule} from './modules/workshops/workshops.module'
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -21,6 +20,7 @@ import { ConfigModule } from '@nestjs/config';
     UsersModule,
     StudentModule,
     AdminModule,
+    WorkshopsModule
   ],
 })
 export class AppModule {}
