@@ -8,6 +8,7 @@ import { StudentModule } from './modules/users/student/student.module';
 import { AdminModule } from './modules/admin/admin.module'; // Import AdminModule
 import { ConfigModule } from '@nestjs/config';
 import {WorkshopsModule} from './modules/workshops/workshops.module'
+import { ProfileModule } from './modules/profile/profile.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -20,7 +21,8 @@ import {WorkshopsModule} from './modules/workshops/workshops.module'
     UsersModule,
     StudentModule,
     AdminModule,
-    WorkshopsModule
+    WorkshopsModule,
+    ProfileModule
   ],
 })
 export class AppModule {}
