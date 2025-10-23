@@ -23,64 +23,64 @@ export class WorkshopsController {
   constructor(private readonly workshopsService: WorkshopsService) {}
 
   @Post()
-@UseInterceptors(
-  FileInterceptor('image', {
-    fileFilter: (req, file, cb) => {
-      if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
-        return cb(
-          new BadRequestException('Seuls les fichiers image sont autorisés'),
-          false,
-        );
+  @UseInterceptors(
+    FileInterceptor('image', {
+      fileFilter: (req, file, cb) => {
+        if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
+          return cb(
+            new BadRequestException('Seuls les fichiers image sont autorisés'),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+      limits: {
+        fileSize: 5 * 1024 * 1024, // 5MB max
+      },
+    }),
+  )
+  async create(
+    @Body() body: any,
+    @Request() req,
+    @UploadedFile() image?: Express.Multer.File,
+  ) {
+    try {
+      console.log('👤 req.user:', req.user);
+      console.log('🖼️ Image reçue:', image ? {
+        originalname: image.originalname,
+        mimetype: image.mimetype,
+        size: image.size
+      } : 'AUCUNE IMAGE');
+
+      const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
+      
+      if (!idFormateur) {
+        throw new BadRequestException('ID formateur manquant');
       }
-      cb(null, true);
-    },
-    limits: {
-      fileSize: 5 * 1024 * 1024, // 5MB max
-    },
-  }),
-)
-async create(
-  @Body() body: any,
-  @Request() req,
-  @UploadedFile() image?: Express.Multer.File,
-) {
-  try {
-    console.log('👤 req.user:', req.user);
-    console.log('🖼️ Image reçue:', image ? {
-      originalname: image.originalname,
-      mimetype: image.mimetype,
-      size: image.size
-    } : 'AUCUNE IMAGE'); // ✅ LOG IMPORTANT
 
-    const idFormateur = req.user.sub || req.user.id;
-    
-    if (!idFormateur) {
-      throw new BadRequestException('ID formateur manquant');
+      const dto: CreateWorkshopDto = {
+        id_formateur: idFormateur,
+        id_specialite: parseInt(body.id_specialite),
+        titre_atelier: body.titre_atelier,
+        description_atelier: body.description_atelier,
+        date_debut_atelier: body.date_debut_atelier,
+        date_fin_atelier: body.date_fin_atelier,
+        adresse_atelier: body.adresse_atelier,
+        nombre_place_max: parseInt(body.nombre_place_max),
+        niveau_atelier: body.niveau_atelier,
+        prix_atelier: parseFloat(body.prix_atelier),
+        type_atelier: body.type_atelier,
+        date_creation_atelier: body.date_creation_atelier,
+      };
+
+      console.log('📝 DTO:', dto);
+
+      return await this.workshopsService.create(dto, image);
+    } catch (error: any) {
+      console.error('❌ Controller error:', error);
+      throw new BadRequestException(error.message || 'Création échouée');
     }
-
-    const dto: CreateWorkshopDto = {
-      id_formateur: idFormateur,
-      id_specialite: parseInt(body.id_specialite),
-      titre_atelier: body.titre_atelier,
-      description_atelier: body.description_atelier,
-      date_debut_atelier: body.date_debut_atelier,
-      date_fin_atelier: body.date_fin_atelier,
-      adresse_atelier: body.adresse_atelier,
-      nombre_place_max: parseInt(body.nombre_place_max),
-      niveau_atelier: body.niveau_atelier,
-      prix_atelier: parseFloat(body.prix_atelier),
-      type_atelier: body.type_atelier,
-      date_creation_atelier: body.date_creation_atelier,
-    };
-
-    console.log('📝 DTO:', dto);
-
-    return await this.workshopsService.create(dto, image);
-  } catch (error: any) {
-    console.error('❌ Controller error:', error);
-    throw new BadRequestException(error.message || 'Création échouée');
   }
-}
 
   @Get('trainer/:idFormateur')
   async findAllByTrainer(@Param('idFormateur') idFormateur: string) {
@@ -116,6 +116,17 @@ async create(
     @UploadedFile() image?: Express.Multer.File,
   ) {
     try {
+      console.log('🔄 UPDATE - req.user:', req.user);
+      
+      // ✅ FIX: Récupérer l'ID du formateur de manière flexible
+      const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
+      
+      console.log('🔑 ID Formateur extrait:', idFormateur);
+      
+      if (!idFormateur) {
+        throw new BadRequestException('ID formateur manquant dans le token');
+      }
+
       // Construction du DTO (seulement les champs fournis)
       const dto: UpdateWorkshopDto = {};
       
@@ -130,15 +141,31 @@ async create(
       if (body.prix_atelier) dto.prix_atelier = parseFloat(body.prix_atelier);
       if (body.type_atelier) dto.type_atelier = body.type_atelier;
 
-      return await this.workshopsService.update(parseInt(id), dto, req.user.id, image);
+      return await this.workshopsService.update(parseInt(id), dto, idFormateur, image);
     } catch (error: any) {
-      console.error('Controller error:', error);
+      console.error('❌ Controller error:', error);
       throw new BadRequestException(error.message || 'Modification de l\'atelier échouée');
     }
   }
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Request() req) {
-    return this.workshopsService.remove(parseInt(id), req.user.id);
+    try {
+      console.log('🗑️ DELETE - req.user:', req.user);
+      
+      // ✅ FIX: Récupérer l'ID du formateur de manière flexible
+      const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
+      
+      console.log('🔑 ID Formateur extrait:', idFormateur);
+      
+      if (!idFormateur) {
+        throw new BadRequestException('ID formateur manquant dans le token');
+      }
+
+      return this.workshopsService.remove(parseInt(id), idFormateur);
+    } catch (error: any) {
+      console.error('❌ Controller error:', error);
+      throw new BadRequestException(error.message || 'Suppression de l\'atelier échouée');
+    }
   }
 }
