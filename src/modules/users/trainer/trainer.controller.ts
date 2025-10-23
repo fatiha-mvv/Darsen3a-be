@@ -1,10 +1,11 @@
-import { Controller, Post, Body, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, BadRequestException, VersioningType } from '@nestjs/common';
 import { TrainerService } from './trainer.service';
 
 interface FormData {
   email: string;
   firstName: string;
   lastName: string;
+  username: string;
   password: string;
   ville: string;
   specialitePrincipale: string;
@@ -17,6 +18,7 @@ interface FormData {
   instagram: string;
   jourMeeting: string;
   heureMeeting: string;
+  typeMeeting: string;
 }
 
 @Controller('api/register')
