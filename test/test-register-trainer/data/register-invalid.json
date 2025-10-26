@@ -1,0 +1,412 @@
+[
+  {
+    "description": "Email manquant",
+    "expectedError": "email est requis",
+    "data": {
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Email invalide",
+    "expectedError": "email invalide",
+    "data": {
+      "email": "invalid",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Prénom manquant",
+    "expectedError": "le prénom est requis",
+    "data": {
+      "email": "test@test.com",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Prénom trop long",
+    "expectedError": "le prénom est trop long",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "PLACEHOLDER_101",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Nom manquant",
+    "expectedError": "le nom est requis",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Nom trop long",
+    "expectedError": "le nom est trop long",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "PLACEHOLDER_101",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Username manquant",
+    "expectedError": "le username est requis",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Username trop court",
+    "expectedError": "au moins 3 caractères",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ab",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Username trop long",
+    "expectedError": "le username est trop long",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "PLACEHOLDER_51",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Mot de passe manquant",
+    "expectedError": "le mot de passe est requis",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Mot de passe trop court",
+    "expectedError": "au moins 8 caractères",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "weak",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Ville manquante",
+    "expectedError": "la ville est requise",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Spécialité principale manquante",
+    "expectedError": "la spécialité principale est requise",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Spécialité 'Autre' sans texte",
+    "expectedError": "la spécialité personnalisée est requise",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "Autre",
+      "autreSpecialite": "",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Années d'expérience manquantes",
+    "expectedError": "les années d'expérience sont requises",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Années d'expérience négatives",
+    "expectedError": "ne peuvent pas être négatives",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": -1,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Biographie manquante",
+    "expectedError": "la biographie est requise",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Biographie trop courte",
+    "expectedError": "au moins 10 caractères",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Jour de meeting invalide",
+    "expectedError": "jour de meeting invalide",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "InvalidDay",
+      "heureMeeting": "5",
+      "typeMeeting": "videoconference"
+    }
+  },
+  {
+    "description": "Type de meeting invalide",
+    "expectedError": "type de meeting invalide",
+    "data": {
+      "email": "test@test.com",
+      "firstName": "Ahmed",
+      "lastName": "Benali",
+      "username": "ahmedpotier",
+      "password": "Password123!",
+      "ville": "Marrakech",
+      "specialitePrincipale": "1",
+      "anneesExperience": 5,
+      "biographie": "Bio longue ici",
+      "typeFormateur": "Artisan",
+      "jourMeeting": "Mercredi",
+      "heureMeeting": "5",
+      "typeMeeting": "zoom"
+    }
+  },
+  {
+  "description": "Prénom trop court",
+  "expectedError": "au moins 3 caractères",
+  "data": {
+    "email": "test@test.com",
+    "firstName": "Ab",
+    "lastName": "Benali",
+    "username": "ahmedpotier",
+    "password": "Password123!",
+    "ville": "Marrakech",
+    "specialitePrincipale": "1",
+    "anneesExperience": 5,
+    "biographie": "Bio longue ici",
+    "typeFormateur": "Artisan",
+    "jourMeeting": "Mercredi",
+    "heureMeeting": "5",
+    "typeMeeting": "videoconference"
+  }
+},
+{
+  "description": "Nom trop court",
+  "expectedError": "au moins 3 caractères",
+  "data": {
+    "email": "test@test.com",
+    "firstName": "Ahmed",
+    "lastName": "Be",
+    "username": "ahmedpotier",
+    "password": "Password123!",
+    "ville": "Marrakech",
+    "specialitePrincipale": "1",
+    "anneesExperience": 5,
+    "biographie": "Bio longue ici",
+    "typeFormateur": "Artisan",
+    "jourMeeting": "Mercredi",
+    "heureMeeting": "5",
+    "typeMeeting": "videoconference"
+  }
+}
+]
