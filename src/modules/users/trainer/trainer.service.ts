@@ -2,6 +2,8 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { SupabaseService } from '../../../supabase/supabase.service';
 import * as bcrypt from 'bcrypt';
 import { addDays, startOfWeek, setDay } from 'date-fns';
+//const VALID_MEETING_TYPES = ['videoconference', 'whatsapp'] as const;
+
 
 interface ReseauSocial {
   nom_reseau_social: string;
@@ -194,6 +196,15 @@ export class TrainerService {
         );
       }
 
+
+      //validate
+      // === VALIDATION TYPE MEETING ===
+// const VALID_MEETING_TYPES = ['videoconference', 'whatsapp'] as const;
+// if (!VALID_MEETING_TYPES.includes(formData.typeMeeting as any)) {
+//   throw new BadRequestException(
+//     `Type de meeting invalide. Valeurs autorisées: ${VALID_MEETING_TYPES.join(', ')}`
+//   );
+// }
       // Insert into meeting
       const { error: meetingError } = await client.from('meeting').insert({
         id_meeting: Date.now(), // Note: Consider using UUID for better uniqueness

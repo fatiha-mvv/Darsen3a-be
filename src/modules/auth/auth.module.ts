@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global,Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { SupabaseService } from '../../supabase/supabase.service';
@@ -7,6 +7,7 @@ import { JwtAuthGuard } from './guards/jwt.guard';
 import { RolesGuard } from './guards/roles.guard';
 
 
+@Global()
 @Module({
   imports: [
     JwtModule.register({
@@ -17,6 +18,6 @@ import { RolesGuard } from './guards/roles.guard';
   providers: [AuthService, SupabaseService ,JwtAuthGuard,
     RolesGuard],
   controllers: [AuthController],
-  exports: [AuthService, JwtAuthGuard, RolesGuard], // Export pour utilisation dans d'autres modules
+  exports: [AuthService, JwtAuthGuard, RolesGuard,JwtModule], // Export pour utilisation dans d'autres modules
 })
 export class AuthModule {}
