@@ -1,14 +1,18 @@
+// admin.module.ts
 import { Module } from '@nestjs/common';
-import { AdminController } from './admin.controller';
-import { AdminService } from './admin.service';
+import { TrainerRequestsModule } from './trainer_requests/trainer-requests.module';
+import { UserManagementModule } from './user_management/user_management.module';
+import { SharedAdminModule } from './shared-admin.module';
 import { SupabaseService } from '../../supabase/supabase.service';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
     ConfigModule,
+    SharedAdminModule, 
+    TrainerRequestsModule,
+    UserManagementModule,
     MailerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -30,16 +34,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         },
       }),
     }),
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET') || 'secretKey',
-        signOptions: { expiresIn: '2h' },
-      }),
-    }),
   ],
-  controllers: [AdminController],
-  providers: [AdminService, SupabaseService],
+  providers: [SupabaseService],
+  exports: [SupabaseService],
 })
 export class AdminModule {}
