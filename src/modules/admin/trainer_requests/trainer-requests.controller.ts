@@ -1,24 +1,24 @@
 import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
-import { AdminService } from './admin.service';
-import { JwtAuthGuard } from '../auth/guards/jwt.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { TrainerRequestsService } from './trainer-requests.service';
+import { JwtAuthGuard } from '../../auth/guards/jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
 import { ScheduleMeetingDto } from './dto/schedule-meeting.dto';
 import { ValidateTrainerDto } from './dto/validate-trainer.dto';
-import { Trainer } from './interfaces/trainer.interface';
+import { Trainer } from '../interfaces/trainer.interface';
 
 
 
 
 @Controller('admin')
-export class AdminController {
-  constructor(private adminService: AdminService) {}
+export class TrainerRequestsController {
+  constructor(private trainerRequestService: TrainerRequestsService) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Get('pending-trainers')
  async getPendingTrainers(): Promise<Trainer[]> {
-  return this.adminService.getPendingTrainers();
+  return this.trainerRequestService.getPendingTrainers();
 }
 
 
@@ -26,7 +26,7 @@ export class AdminController {
   @Roles('admin')
   @Post('validate-trainer/:formateurId')
   async validateTrainer(@Param('formateurId') formateurId: number, @Body() dto: ValidateTrainerDto) {
-    return this.adminService.validateTrainer(formateurId, dto);
+    return this.trainerRequestService.validateTrainer(formateurId, dto);
   }
 
 
@@ -34,7 +34,7 @@ export class AdminController {
   @Roles('admin')
   @Get('meeting-details/:formateurId')
   async getMeetingDetails(@Param('formateurId') formateurId: number) {
-    return this.adminService.getMeetingDetails(formateurId);
+    return this.trainerRequestService.getMeetingDetails(formateurId);
   }
 
 
@@ -44,7 +44,7 @@ export class AdminController {
   async confirmAndScheduleMeeting(
     @Param('formateurId') formateurId: number, 
     @Body() meeting: any) {
-    return this.adminService.sendMeetingEmailAndUpdateStatus(formateurId, meeting);
+    return this.trainerRequestService.sendMeetingEmailAndUpdateStatus(formateurId, meeting);
   }
 
 
@@ -55,13 +55,13 @@ export class AdminController {
     @Param('formateurId') formateurId: number, 
     @Body() dto: { status: string }
   ) {
-    return this.adminService.updateTrainerStatus(formateurId, dto.status);
+    return this.trainerRequestService.updateTrainerStatus(formateurId, dto.status);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Get('scheduled-trainers')
   async getScheduledTrainers(): Promise<Trainer[]> {
-    return this.adminService.getScheduledTrainers();
+    return this.trainerRequestService.getScheduledTrainers();
   }
 }
