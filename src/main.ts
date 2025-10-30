@@ -1,18 +1,32 @@
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import * as dotenv from 'dotenv';
+import { ValidationPipe } from '@nestjs/common';
+import * as bodyParser from 'body-parser';
 
 async function bootstrap() {
   dotenv.config(); // charge ton .env ici
 
   const app = await NestFactory.create(AppModule);
-
-  // Autoriser les requêtes du front (Next.js sur localhost:3000)
+  
+  // CORS
   app.enableCors({
-    origin: 'http://localhost:3000', // front
-    credentials: true, // si tu utilises cookies
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
   });
 
-  await app.listen(4000);
+  // Augmenter les limites pour les uploads
+  app.use(bodyParser.json({ limit: '50mb' }));
+  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+
+  // Validation globale
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    transform: true,
+  }));
+
+  const port = process.env.PORT || 4000;
+  await app.listen(port);
+  console.log(`Application is running on: http://localhost:${port}`);
 }
 bootstrap();

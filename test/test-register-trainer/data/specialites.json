@@ -1,0 +1,5 @@
+[
+  { "id_specialite": 1, "intitule_specialite": "Poterie" },
+  { "id_specialite": 2, "intitule_specialite": "Tissage" },
+  { "id_specialite": 3, "intitule_specialite": "Bijouterie" }
+]

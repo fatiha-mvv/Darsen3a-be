@@ -1,0 +1,19 @@
+{
+  "email": "ahmed.artisan@gmail.com",
+  "firstName": "Ahmed",
+  "lastName": "Benali",
+  "username": "ahmedpotier",
+  "password": "Password123!",
+  "ville": "Marrakech",
+  "specialitePrincipale": "1",
+  "autreSpecialite": "",
+  "autresSpecialites": ["2", "3"],
+  "anneesExperience": 5,
+  "biographie": "Artisan expérimenté.",
+  "typeFormateur": "Artisan indépendant",
+  "facebook": "https://facebook.com/ahmedpotier",
+  "instagram": "https://instagram.com/ahmedpotier",
+  "jourMeeting": "Mercredi",
+  "heureMeeting": "2",
+  "typeMeeting": "videoconference"
+}

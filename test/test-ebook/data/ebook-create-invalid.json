@@ -1,0 +1,74 @@
+[
+  {
+    "description": "Champ id_formateur manquant",
+    "expectedError": "Le champ id_formateur est requis",
+    "data": {
+      "id_specialite": "1",
+      "titre_ebook": "Guide",
+      "description_ebook": "Desc",
+      "langue_ebook": "fr",
+      "nombre_page_ebook": "85",
+      "format_ebook": "pdf",
+      "type_ebook": "gratuit",
+      "niveau_ebook": "debutant"
+    },
+    "files": {
+      "miniatureFile": "miniature.jpg",
+      "ebookFile": "ebook.pdf"
+    }
+  },
+  {
+    "description": "Fichier miniature manquant",
+    "expectedError": "La miniature est requise",
+    "data": {
+      "id_formateur": "23",
+      "id_specialite": "1",
+      "titre_ebook": "Guide",
+      "description_ebook": "Desc",
+      "langue_ebook": "fr",
+      "nombre_page_ebook": "85",
+      "format_ebook": "pdf",
+      "type_ebook": "gratuit",
+      "niveau_ebook": "debutant"
+    },
+    "files": {
+      "ebookFile": "ebook.pdf"
+    }
+  },
+  {
+    "description": "Type ebook manquant",
+    "expectedError": "Le champ type_ebook est requis",
+    "data": {
+      "id_formateur": "23",
+      "id_specialite": "1",
+      "titre_ebook": "Guide",
+      "description_ebook": "Desc",
+      "langue_ebook": "fr",
+      "nombre_page_ebook": "85",
+      "format_ebook": "pdf",
+      "niveau_ebook": "debutant"
+    },
+    "files": {
+      "miniatureFile": "miniature.jpg",
+      "ebookFile": "ebook.pdf"
+    }
+  },
+  {
+    "description": "Niveau ebook manquant",
+    "expectedError": "Le champ niveau_ebook est requis",
+    "data": {
+      "id_formateur": "23",
+      "id_specialite": "1",
+      "titre_ebook": "Guide",
+      "description_ebook": "Desc",
+      "langue_ebook": "fr",
+      "nombre_page_ebook": "85",
+      "format_ebook": "pdf",
+      "type_ebook": "gratuit"
+    },
+    "files": {
+      "miniatureFile": "miniature.jpg",
+      "ebookFile": "ebook.pdf"
+    }
+  }
+]
