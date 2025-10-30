@@ -9,6 +9,7 @@ import { AdminModule } from './modules/admin/admin.module'; // Import AdminModul
 import { ConfigModule } from '@nestjs/config';
 import {WorkshopsModule} from './modules/workshops/workshops.module'
 import { ProfileModule } from './modules/profile/profile.module';
+import { CoursesModule } from './modules/courses/courses.module';
 
 @Module({
   imports: [
@@ -23,7 +24,10 @@ import { ProfileModule } from './modules/profile/profile.module';
     StudentModule,
     AdminModule,
     WorkshopsModule,
-    ProfileModule
+    ProfileModule,
+    CoursesModule
+    
+    
   ],
 })
 export class AppModule {}
