@@ -9,12 +9,13 @@ import {
   BadRequestException,
   UploadedFiles,
   Req,
-  Delete
+  Delete,
+  ParseFloatPipe,
+  DefaultValuePipe
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { EbookService } from './ebook.service';
 import { CreateEbookDto } from './dto/create-ebook.dto';
-
 
 @Controller('api/ebooks')
 export class EbookController {
@@ -40,6 +41,9 @@ export class EbookController {
         nombre_page_ebook: req.body.nombre_page_ebook,
         format_ebook: req.body.format_ebook,
         taille_ebook: req.body.taille_ebook,
+        type_ebook: req.body.type_ebook,
+        prix_ebook: req.body.type_ebook === 'payant' ? parseFloat(req.body.prix_ebook) || 0 : 0,
+        niveau_ebook: req.body.niveau_ebook,
       };
 
       console.log('DTO created:', createEbookDto);
@@ -97,11 +101,13 @@ export class EbookController {
         nombre_page_ebook: req.body.nombre_page_ebook,
         format_ebook: req.body.format_ebook,
         taille_ebook: req.body.taille_ebook,
+        type_ebook: req.body.type_ebook,
+        prix_ebook: req.body.type_ebook === 'payant' ? parseFloat(req.body.prix_ebook) || 0 : 0,
+        niveau_ebook: req.body.niveau_ebook,
       };
 
       console.log('Update DTO created:', updateEbookDto);
       
-      // Les fichiers sont optionnels lors de la mise à jour
       const miniatureFile = files?.find(f => f.fieldname === 'miniature_ebook');
       const ebookFile = files?.find(f => f.fieldname === 'ebook_file');
 
@@ -165,8 +171,6 @@ export class EbookController {
     }
   }
 
-
-
   @Delete(':id')
   async deleteEbook(
     @Param('id') id: string,
@@ -193,7 +197,4 @@ export class EbookController {
     }
   }
 }
-
-
-
 

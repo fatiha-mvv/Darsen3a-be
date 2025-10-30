@@ -9,7 +9,10 @@
     "date_publication_ebook": "2025-10-26",
     "nombre_page_ebook": "120",
     "format_ebook": "pdf",
-    "taille_ebook": "8.5MB"
+    "taille_ebook": "8.5MB",
+    "type_ebook": "payant",
+    "prix_ebook": "14.99",
+    "niveau_ebook": "intermediaire"
   },
   "files": {
     "miniatureFile": "miniature.jpg",

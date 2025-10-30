@@ -7,7 +7,7 @@ export class EbookService {
   constructor(private readonly supabaseService: SupabaseService) {}
 
   async createEbook(
-    createEbookDto: CreateEbookDto, 
+    createEbookDto: CreateEbookDto,
     miniatureFile?: Express.Multer.File,
     ebookFile?: Express.Multer.File
   ) {
@@ -26,6 +26,8 @@ export class EbookService {
         'langue_ebook',
         'nombre_page_ebook',
         'format_ebook',
+        'type_ebook',
+        'niveau_ebook',
       ];
       for (const field of requiredFields) {
         if (!createEbookDto[field]) {
@@ -64,7 +66,7 @@ export class EbookService {
         const fileExtension = miniatureFile.originalname.split('.').pop();
         const fileName = `ebook-thumbnail-${Date.now()}.${fileExtension}`;
 
-        const { data: uploadData, error: uploadError } = await client.storage
+        const { error: uploadError } = await client.storage
           .from('ebooks-thumbnails')
           .upload(fileName, miniatureFile.buffer, {
             contentType: miniatureFile.mimetype,
@@ -91,7 +93,7 @@ export class EbookService {
         const fileExtension = ebookFile.originalname.split('.').pop();
         const fileName = `ebook-file-${Date.now()}.${fileExtension}`;
 
-        const { data: uploadData, error: uploadError } = await client.storage
+        const { error: uploadError } = await client.storage
           .from('ebooks-files')
           .upload(fileName, ebookFile.buffer, {
             contentType: ebookFile.mimetype,
@@ -124,6 +126,9 @@ export class EbookService {
         taille_ebook: createEbookDto.taille_ebook || null,
         miniature_ebook: miniatureUrl,
         ebook_file: ebookFileUrl,
+        type_ebook: createEbookDto.type_ebook,
+        prix_ebook: createEbookDto.type_ebook === 'payant' ? createEbookDto.prix_ebook || 0 : 0,
+        niveau_ebook: createEbookDto.niveau_ebook,
       };
 
       console.log('Inserting ebook data:', ebookData);
@@ -149,7 +154,7 @@ export class EbookService {
 
   async updateEbook(
     ebookId: number,
-    updateEbookDto: CreateEbookDto, 
+    updateEbookDto: CreateEbookDto,
     miniatureFile?: Express.Multer.File,
     ebookFile?: Express.Multer.File
   ) {
@@ -169,6 +174,8 @@ export class EbookService {
         'langue_ebook',
         'nombre_page_ebook',
         'format_ebook',
+        'type_ebook',
+        'niveau_ebook',
       ];
       for (const field of requiredFields) {
         if (!updateEbookDto[field]) {
@@ -208,7 +215,7 @@ export class EbookService {
         const fileExtension = miniatureFile.originalname.split('.').pop();
         const fileName = `ebook-thumbnail-${Date.now()}.${fileExtension}`;
 
-        const { data: uploadData, error: uploadError } = await client.storage
+        const { error: uploadError } = await client.storage
           .from('ebooks-thumbnails')
           .upload(fileName, miniatureFile.buffer, {
             contentType: miniatureFile.mimetype,
@@ -227,10 +234,12 @@ export class EbookService {
         miniatureUrl = publicUrlData.publicUrl;
         console.log('New thumbnail uploaded:', miniatureUrl);
 
-        // Optionally delete old thumbnail
+        // Delete old thumbnail
         if (existingEbook.miniature_ebook) {
           const oldFileName = existingEbook.miniature_ebook.split('/').pop();
-          await client.storage.from('ebooks-thumbnails').remove([oldFileName]);
+          if (oldFileName) {
+            await client.storage.from('ebooks-thumbnails').remove([oldFileName]);
+          }
         }
       }
 
@@ -241,7 +250,7 @@ export class EbookService {
         const fileExtension = ebookFile.originalname.split('.').pop();
         const fileName = `ebook-file-${Date.now()}.${fileExtension}`;
 
-        const { data: uploadData, error: uploadError } = await client.storage
+        const { error: uploadError } = await client.storage
           .from('ebooks-files')
           .upload(fileName, ebookFile.buffer, {
             contentType: ebookFile.mimetype,
@@ -260,10 +269,12 @@ export class EbookService {
         ebookFileUrl = publicUrlData.publicUrl;
         console.log('New ebook file uploaded:', ebookFileUrl);
 
-        // Optionally delete old file
+        // Delete old file
         if (existingEbook.ebook_file) {
           const oldFileName = existingEbook.ebook_file.split('/').pop();
-          await client.storage.from('ebooks-files').remove([oldFileName]);
+          if (oldFileName) {
+            await client.storage.from('ebooks-files').remove([oldFileName]);
+          }
         }
       }
 
@@ -279,6 +290,9 @@ export class EbookService {
         taille_ebook: updateEbookDto.taille_ebook || null,
         miniature_ebook: miniatureUrl,
         ebook_file: ebookFileUrl,
+        type_ebook: updateEbookDto.type_ebook,
+        prix_ebook: updateEbookDto.type_ebook === 'payant' ? updateEbookDto.prix_ebook || 0 : 0,
+        niveau_ebook: updateEbookDto.niveau_ebook,
       };
 
       console.log('Updating ebook data:', updateData);
@@ -323,6 +337,9 @@ export class EbookService {
           taille_ebook,
           miniature_ebook,
           ebook_file,
+          type_ebook,
+          prix_ebook,
+          niveau_ebook,
           specialite (
             intitule_specialite
           )
@@ -355,6 +372,9 @@ export class EbookService {
           : null,
         coverImage: ebook.miniature_ebook || 'https://via.placeholder.com/200x280?text=No+Image',
         ebook_file: ebook.ebook_file || '',
+        type_ebook: ebook.type_ebook,
+        prix_ebook: ebook.prix_ebook,
+        niveau_ebook: ebook.niveau_ebook,
       }));
     } catch (error: any) {
       throw new BadRequestException(`Erreur lors de la récupération des e-books: ${error.message}`);
@@ -378,7 +398,10 @@ export class EbookService {
         format_ebook,
         taille_ebook,
         miniature_ebook,
-        ebook_file
+        ebook_file,
+        type_ebook,
+        prix_ebook,
+        niveau_ebook
       `)
       .eq('id_ebook', ebookId)
       .eq('id_formateur', userId)
@@ -395,7 +418,6 @@ export class EbookService {
     const client = this.supabaseService.getClient();
 
     try {
-      // Vérifier que l'ebook existe et appartient au formateur
       const { data: existingEbook, error: fetchError } = await client
         .from('ebook')
         .select('miniature_ebook, ebook_file')
@@ -408,7 +430,6 @@ export class EbookService {
         throw new BadRequestException('E-book non trouvé ou accès non autorisé');
       }
 
-      // Supprimer les fichiers du storage
       if (existingEbook.miniature_ebook) {
         const fileName = existingEbook.miniature_ebook.split('/').pop();
         if (fileName) {
@@ -423,7 +444,6 @@ export class EbookService {
         }
       }
 
-      // Supprimer l'enregistrement de la base de données
       const { error: deleteError } = await client
         .from('ebook')
         .delete()
@@ -443,7 +463,3 @@ export class EbookService {
     }
   }
 }
-
-
-
-

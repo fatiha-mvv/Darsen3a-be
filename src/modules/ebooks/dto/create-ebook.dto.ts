@@ -1,16 +1,3 @@
-// export class CreateEbookDto {
-//   id_formateur: string;
-//   id_specialite: string;
-//   titre_ebook: string;
-//   description_ebook: string;
-//   langue_ebook: string;
-//   date_publication_ebook?: string;
-//   nombre_page_ebook: string;
-//   format_ebook: string;
-//   taille_ebook?: string;
-// }
-
-
 // src/modules/ebook/dto/create-ebook.dto.ts
 import {
   IsNotEmpty,
@@ -18,16 +5,16 @@ import {
   IsNumberString,
   IsOptional,
   IsIn,
-  ValidateIf,
-  IsUrl,
+  IsNumber,
+  Min,
 } from 'class-validator';
 
 export class CreateEbookDto {
-  @IsNotEmpty({ message: 'L\'ID du formateur est requis' })
+  @IsNotEmpty({ message: "L'ID du formateur est requis" })
   @IsString()
   id_formateur: string;
 
-  @IsNotEmpty({ message: 'L\'ID de la spécialité est requis' })
+  @IsNotEmpty({ message: "L'ID de la spécialité est requis" })
   @IsString()
   id_specialite: string;
 
@@ -58,4 +45,19 @@ export class CreateEbookDto {
   @IsOptional()
   @IsString()
   taille_ebook?: string;
+
+  // === NOUVEAUX CHAMPS ===
+
+  @IsNotEmpty({ message: 'Le type de l\'e-book est requis' })
+  @IsIn(['gratuit', 'payant'], { message: 'Le type doit être "gratuit" ou "payant"' })
+  type_ebook: string;
+
+  @IsOptional()
+  @IsNumber({}, { message: 'Le prix doit être un nombre' })
+  @Min(0, { message: 'Le prix ne peut pas être négatif' })
+  prix_ebook?: number;
+
+  @IsNotEmpty({ message: 'Le niveau est requis' })
+  @IsIn(['debutant', 'intermediaire', 'avance'], { message: 'Niveau invalide' })
+  niveau_ebook: string;
 }
