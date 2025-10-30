@@ -5,6 +5,8 @@ import { ValidationPipe } from '@nestjs/common';
 import * as bodyParser from 'body-parser';
 
 async function bootstrap() {
+  dotenv.config(); // charge ton .env ici
+
   const app = await NestFactory.create(AppModule);
   
   // CORS
