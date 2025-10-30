@@ -1,22 +1,15 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { SupabaseService } from '../../supabase/supabase.service';
+import { SupabaseService } from '../../../supabase/supabase.service';
 import { MailerService } from '@nestjs-modules/mailer';
-import { Trainer } from './interfaces/trainer.interface';
-
-
-
-
+import { Trainer } from '../interfaces/trainer.interface';
 
 
 @Injectable()
-export class AdminService {
+export class TrainerRequestsService {
   constructor(
     private supabase: SupabaseService,
     private mailerService: MailerService,
   ) {}
-
-
-  
 
   async getPendingTrainers(): Promise<Trainer[]> {
     const { data, error } = await this.supabase.getClient()
