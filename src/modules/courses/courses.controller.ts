@@ -161,6 +161,64 @@ export class CoursesController {
       throw new BadRequestException(error.message || 'Suppression du cours échouée');
     }
   }
+  ///partie des routes des documents de cours 
+  // src/courses/courses.controller.ts
+
+@Post(':id/documents')
+@UseGuards(JwtAuthGuard)
+@UseInterceptors(
+  FileInterceptor('document', {
+    fileFilter: (req, file, cb) => {
+      const allowed = /\.(pdf|docx|doc|pptx|txt|zip|mp4|mp3|jpg|png)$/i;
+      if (!allowed.test(file.originalname)) {
+        return cb(
+          new BadRequestException(
+            'Formats autorisés : PDF, DOCX, PPTX, TXT, ZIP, MP4, MP3, JPG, PNG',
+          ),
+          false,
+        );
+      }
+      cb(null, true);
+    },
+    limits: { fileSize: 100 * 1024 * 1024 }, // 100 Mo max
+  }),
+)
+async uploadDocument(
+  @Param('id') courseId: string,
+  @UploadedFile() file: Express.Multer.File,
+  @Request() req,
+) {
+  if (!file) throw new BadRequestException('Fichier manquant');
+
+  const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
+  if (!idFormateur) throw new BadRequestException('ID formateur manquant');
+
+  return this.coursesService.uploadDocument(
+    parseInt(courseId),
+    file,
+    idFormateur,
+  );
+}
+
+@Get(':id/documents')
+async getDocuments(@Param('id') courseId: string) {
+  return this.coursesService.getDocuments(parseInt(courseId));
+}
+
+@Delete(':courseId/documents/:docId')
+@UseGuards(JwtAuthGuard)
+async deleteDocument(
+  @Param('courseId') courseId: string,
+  @Param('docId') docId: string,
+  @Request() req,
+) {
+  const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
+  return this.coursesService.deleteDocument(
+    parseInt(courseId),
+    parseInt(docId),
+    idFormateur,
+  );
+}
 
 
 }
