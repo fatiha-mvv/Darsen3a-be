@@ -1,6 +1,8 @@
 
-import { Controller, Get, Put, Body, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { Controller, Get, Put, Body, HttpException, HttpStatus, Logger, Req, UseGuards } from '@nestjs/common';
 import { SupabaseService } from '../../supabase/supabase.service';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard'; // Ajustez le chemin selon votre structure
+import type { Request } from 'express';
 
 interface ProfileData {
   email: string;
@@ -18,20 +20,53 @@ interface ProfileData {
   instagram: string;
   jourMeeting: string;
   heureMeeting: string;
-  typeMeeting: string; // Added typeMeeting
+  typeMeeting: string;
+}
+
+// Interface pour typer la requête avec le user décodé du JWT
+interface RequestWithUser extends Request {
+  user: {
+    id: number;
+    role: string;
+    statut?: string;
+  };
 }
 
 @Controller('api/profile')
+@UseGuards(JwtAuthGuard) // Protéger toutes les routes du contrôleur
 export class ProfileController {
   private readonly logger = new Logger(ProfileController.name);
 
   constructor(private readonly supabaseService: SupabaseService) {}
 
+  // Helper pour extraire l'ID utilisateur du token
+  private getUserIdFromToken(req: Request): number {
+    // Si vous utilisez un guard JWT, l'utilisateur sera dans req.user
+    const user = (req as any).user;
+    
+    console.log('🔍 req.user:', user); // DEBUG
+    
+    if (!user) {
+      throw new HttpException('Utilisateur non authentifié', HttpStatus.UNAUTHORIZED);
+    }
+    
+    // Le JWT peut contenir l'ID sous différents noms: id, sub, id_compte, userId
+    const userId = user.id || user.sub || user.id_compte || user.userId;
+    
+    console.log('🔍 userId extrait:', userId); // DEBUG
+    
+    if (!userId) {
+      throw new HttpException('ID utilisateur non trouvé dans le token', HttpStatus.UNAUTHORIZED);
+    }
+    
+    return Number(userId);
+  }
+
   // 🔹 Récupération du profil formateur
   @Get()
-  async getProfile(): Promise<ProfileData> {
+  async getProfile(@Req() req: Request): Promise<ProfileData> {
     const client = this.supabaseService.getClient();
-    const testUserId = 16; // À remplacer par l’ID dynamique plus tard
+    const userId = this.getUserIdFromToken(req); // ID dynamique depuis le token
 
     // Récupération du formateur
     const { data: formateurData, error: formateurError } = await client
@@ -47,7 +82,7 @@ export class ProfileController {
         type_formateur,
         biographie_artisanale
       `)
-      .eq('id_compte', testUserId)
+      .eq('id_compte', userId)
       .maybeSingle();
 
     if (formateurError) {
@@ -62,14 +97,14 @@ export class ProfileController {
     const { data: compteData, error: compteError } = await client
       .from('compte')
       .select('email, username')
-      .eq('id_compte', testUserId)
+      .eq('id_compte', userId)
       .maybeSingle();
 
     if (compteError) {
-      throw new HttpException('Erreur lors de la récupération de l’email et username', HttpStatus.INTERNAL_SERVER_ERROR);
+      throw new HttpException('Erreur lors de la récupération de email et username', HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    // Spécialité principale : récupérer l’ID depuis le nom stocké
+    // Spécialité principale : récupérer l'ID depuis le nom stocké
     let specialitePrincipaleId = '';
     if (formateurData.specialite_principale) {
       const { data: specialiteData, error: specialiteError } = await client
@@ -150,21 +185,21 @@ export class ProfileController {
       instagram,
       jourMeeting,
       heureMeeting,
-      typeMeeting, // Added typeMeeting
+      typeMeeting,
     };
   }
 
   // 🔸 Mise à jour du profil
   @Put()
-  async updateProfile(@Body() updateData: ProfileData): Promise<{ success: boolean; message: string }> {
+  async updateProfile(@Req() req: Request, @Body() updateData: ProfileData): Promise<{ success: boolean; message: string }> {
     const client = this.supabaseService.getClient();
-    const testUserId = 16; // À remplacer par l’ID dynamique plus tard
+    const userId = this.getUserIdFromToken(req); // ID dynamique depuis le token
 
     // Récupération du formateur
     const { data: formateurData, error: formateurError } = await client
       .from('formateur')
       .select('id_formateur')
-      .eq('id_compte', testUserId)
+      .eq('id_compte', userId)
       .maybeSingle();
 
     if (formateurError || !formateurData) {
@@ -178,12 +213,12 @@ export class ProfileController {
       throw new HttpException('Type de meeting invalide. Valeurs autorisées: videoconference, whatsapp.', HttpStatus.BAD_REQUEST);
     }
 
-    // Mise à jour de l’email et username
+    // Mise à jour de l'email et username
     const { error: compteError } = await client
       .from('compte')
       .update({ email: updateData.email, username: updateData.username })
-      .eq('id_compte', testUserId);
-    if (compteError) throw new HttpException('Erreur lors de la mise à jour de l’email et username', HttpStatus.INTERNAL_SERVER_ERROR);
+      .eq('id_compte', userId);
+    if (compteError) throw new HttpException('Erreur lors de la mise à jour de email et username', HttpStatus.INTERNAL_SERVER_ERROR);
 
     // 🔹 Récupérer le bon libellé de la spécialité principale avant enregistrement
     let specialitePrincipaleValue = '';

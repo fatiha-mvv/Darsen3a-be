@@ -9,7 +9,9 @@ import { PublicEbooksController } from '../ebooks/public-ebooks.controller';
 
 @Module({
   imports: [SupabaseModule],
-  controllers: [ProfileController,PublicProfileController,
+  controllers: [
+    ProfileController,
+    PublicProfileController,
     PublicEbooksController,
     PublicCoursesController,
     PublicWorkshopsController

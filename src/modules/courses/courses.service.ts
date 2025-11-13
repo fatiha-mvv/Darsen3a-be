@@ -474,3 +474,5 @@ async deleteDocument(idCours: number, idDoc: number, idFormateur: number) {
 
 
 }
+
+
