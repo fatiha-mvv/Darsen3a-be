@@ -17,10 +17,11 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto, UpdateCourseDto } from './dto/courses.dto';
 import { PublicOrJwtGuard } from '../auth/guards/public-or-jwt.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('api/courses')
-@UseGuards(PublicOrJwtGuard) // Remplace JwtAuthGuard
+@UseGuards(PublicOrJwtGuard)
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
@@ -64,11 +65,19 @@ export class CoursesController {
     return this.coursesService.findAllByTrainer(parseInt(idFormateur));
   }
 
-  @Get(':id')
-  @Public() // Autorisé sans token
-  async findOne(@Param('id') id: string) {
-    return this.coursesService.findOne(parseInt(id));
-  }
+
+@Get(':id')
+// ✅ PAS de @Public() - laisse PublicOrJwtGuard gérer
+async findOne(@Param('id') id: string, @Request() req) {
+  console.log('🔍 GET Course Controller - Headers:', req.headers.authorization);
+  console.log('🔍 GET Course Controller - req.user:', req.user);
+  
+  const idCompte = req.user?.sub || req.user?.id || req.user?.id_compte;
+  
+  console.log('🔍 GET Course Controller - ID Compte extrait:', idCompte);
+  
+  return this.coursesService.getCourseWithEnrollmentStatus(parseInt(id), idCompte);
+}
 
   @Put(':id')
   @UseInterceptors(
@@ -110,6 +119,42 @@ export class CoursesController {
     return this.coursesService.remove(parseInt(id), idFormateur);
   }
 
+  // === INSCRIPTION (GRATUITE OU PAYANTE) ===
+  @Post(':id/enroll')
+  @UseGuards(JwtAuthGuard)
+  async enrollInCourse(@Param('id') courseId: string, @Request() req) {
+    // Essayer plusieurs façons de récupérer l'ID étudiant
+    const idStudent = 
+      req.user?.id_student || 
+      req.user?.id || 
+      req.user?.sub;
+    
+    console.log('🔍 CONTROLLER - req.user complet:', req.user);
+    console.log('🔍 CONTROLLER - idStudent extrait:', idStudent, typeof idStudent);
+    
+    if (!idStudent) {
+      throw new BadRequestException('ID étudiant manquant dans le token. Assurez-vous d\'être connecté en tant qu\'étudiant.');
+    }
+    
+    return this.coursesService.enrollStudent(parseInt(courseId), parseInt(idStudent));
+  }
+
+  // === VÉRIFIER STATUT D'INSCRIPTION ===
+  @Get(':id/enrollment-status')
+  @UseGuards(JwtAuthGuard)
+  async checkEnrollmentStatus(@Param('id') courseId: string, @Request() req) {
+    const idStudent = 
+      req.user?.id_student || 
+      req.user?.id || 
+      req.user?.sub;
+    
+    if (!idStudent) {
+      throw new BadRequestException('ID étudiant manquant');
+    }
+    
+    return this.coursesService.checkEnrollmentStatus(parseInt(courseId), parseInt(idStudent));
+  }
+
   // === DOCUMENTS ===
   @Post(':id/documents')
   @UseInterceptors(
@@ -141,7 +186,6 @@ export class CoursesController {
   }
 
   @Get(':id/documents')
-  @Public() // Autorisé sans token
   async getDocuments(@Param('id') courseId: string) {
     return this.coursesService.getDocuments(parseInt(courseId));
   }
@@ -155,4 +199,13 @@ export class CoursesController {
     const idFormateur = req.user?.sub || req.user?.id || req.user?.id_formateur;
     return this.coursesService.deleteDocument(parseInt(courseId), parseInt(docId), idFormateur);
   }
+
+
+
+
+
+
+
+
+
 }

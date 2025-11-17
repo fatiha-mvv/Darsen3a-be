@@ -114,39 +114,7 @@ export class CoursesService {
     return coursesWithEnrollment;
   }
 
-  async findOne(id: number) {
-    const supabase = this.supabaseService.getClient();
 
-    // Récupérer le cours avec sa spécialité
-    const { data: cours, error: coursError } = await supabase
-      .from('cours')
-      .select(`
-        *,
-        specialite:id_specialite (
-          id_specialite,
-          intitule_specialite,
-          description_specialite
-        )
-      `)
-      .eq('id_cours', id)
-      .single();
-
-    if (coursError || !cours) {
-      throw new Error(`Cours avec l'ID ${id} non trouvé`);
-    }
-
-    // Si vous avez une table d'inscription aux cours
-    // const { count, error: countError } = await supabase
-    //   .from('inscription_cours')
-    //   .select('*', { count: 'exact', head: true })
-    //   .eq('id_cours', id);
-
-    return {
-      ...cours,
-      specialite: cours.specialite?.intitule_specialite || 'Non spécifié',
-      // enrolledStudents: count || 0, // À décommenter quand vous aurez la table
-    };
-  }
 
   async update(id: number, dto: UpdateCourseDto, userId: number, image?: Express.Multer.File) {
     const supabase = this.supabaseService.getClient();
@@ -473,6 +441,247 @@ async deleteDocument(idCours: number, idDoc: number, idFormateur: number) {
 }
 
 
+
+
+
+
+
+
+//============================================
+
+// AJOUTEZ CES MÉTHODES dans votre courses.service.ts existant
+
+// Méthode pour vérifier si un étudiant est inscrit à un cours
+async checkEnrollmentStatus(idCours: number, idStudent: number) {
+  const supabase = this.supabaseService.getClient();
+
+  const { data, error } = await supabase
+    .from('student_cours')
+    .select('*')
+    .eq('id_cours', idCours)
+    .eq('id_student', idStudent)
+    .single();
+
+  if (error && error.code !== 'PGRST116') {
+    throw new BadRequestException(error.message);
+  }
+
+  return {
+    isEnrolled: !!data,
+    enrollmentData: data || null,
+  };
 }
+
+// Méthode pour inscrire un étudiant à un cours
+async enrollStudent(idCours: number, idStudent: number) {
+  const supabase = this.supabaseService.getClient();
+
+  try {
+    console.log('🔍 ENROLLMENT - ID Student reçu:', idStudent, typeof idStudent);
+
+    // 0. Vérifier que l'étudiant existe dans la table student
+    const { data: studentExists, error: studentError } = await supabase
+      .from('student')
+      .select('id_compte,id_student')
+      .eq('id_compte', idStudent)
+      .single();
+
+    if (studentError || !studentExists) {
+      console.error('❌ Étudiant non trouvé:', studentError);
+      throw new BadRequestException(
+        `Étudiant avec l'ID ${idStudent} non trouvé. Vérifiez que vous êtes bien connecté en tant qu'étudiant.`
+      );
+    }
+
+    console.log('✅ Étudiant trouvé:', studentExists);
+
+    // 1. Vérifier que le cours existe
+    const { data: course, error: courseError } = await supabase
+      .from('cours')
+      .select('*')
+      .eq('id_cours', idCours)
+      .single();
+
+    if (courseError || !course) {
+      throw new NotFoundException('Cours non trouvé');
+    }
+
+    console.log('✅ Cours trouvé:', course.titre_cours);
+
+    // 2. Vérifier si déjà inscrit
+    const { data: existing } = await supabase
+      .from('student_cours')
+      .select('*')
+      .eq('id_cours', idCours)
+      .eq('id_student', studentExists.id_student)
+      .single();
+
+    if (existing) {
+      throw new BadRequestException('Vous êtes déjà inscrit à ce cours');
+    }
+
+    // 3. Pour les cours payants, vérifier le paiement
+    if (course.type_cours === 'payant') {
+      throw new BadRequestException(
+        'Ce cours est payant. Veuillez passer par la page de paiement.',
+      );
+    }
+
+    console.log('🔄 Tentative d\'inscription:', { id_student: studentExists.id_student, id_cours: idCours });
+
+    // 4. Inscrire l'étudiant (cours gratuit)
+    const { data: enrollment, error: enrollError } = await supabase
+      .from('student_cours')
+      .insert({
+        id_student: studentExists.id_student,
+        id_cours: idCours,
+        date_inscription_cours: new Date().toISOString(),
+        statut_cours: 'en_cours',
+      })
+      .select()
+      .single();
+
+    if (enrollError) {
+      console.error('❌ Erreur insertion student_cours:', enrollError);
+      throw new BadRequestException(
+        `Erreur lors de l'inscription: ${enrollError.message}`,
+      );
+    }
+
+    console.log('✅ Inscription réussie:', enrollment);
+
+    return {
+      message: 'Inscription réussie',
+      enrollment,
+    };
+  } catch (error: any) {
+    console.error('❌ enrollStudent error:', error);
+    if (error.status) throw error;
+    throw new BadRequestException(error.message || 'Erreur lors de l\'inscription');
+  }
+}
+
+// MODIFIER la méthode findOne existante pour inclure le statut d'inscription
+async findOne(id: number, idStudent?: number) {
+  const supabase = this.supabaseService.getClient();
+
+  // Récupérer le cours avec sa spécialité
+  const { data: cours, error: coursError } = await supabase
+    .from('cours')
+    .select(`
+      *,
+      specialite:id_specialite (
+        id_specialite,
+        intitule_specialite,
+        description_specialite
+      )
+    `)
+    .eq('id_cours', id)
+    .single();
+
+  if (coursError || !cours) {
+    throw new Error(`Cours avec l'ID ${id} non trouvé`);
+  }
+
+  // Vérifier si l'étudiant est inscrit
+  let isEnrolled = false;
+  let canAccessContent = false;
+
+  if (idStudent) {
+    const { data: enrollment } = await supabase
+      .from('student_cours')
+      .select('*')
+      .eq('id_cours', id)
+      .eq('id_student', idStudent)
+      .single();
+
+    isEnrolled = !!enrollment;
+    canAccessContent = isEnrolled;
+  }
+
+  return {
+    ...cours,
+    specialite: cours.specialite?.intitule_specialite || 'Non spécifié',
+    isEnrolled,
+    canAccessContent,
+  };
+}
+
+
+//====== NEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW for verifying if student enroller
+// Dans courses.service.ts, ajouter cette nouvelle méthode
+
+async getCourseWithEnrollmentStatus(idCours: number, idCompte?: number) {
+  const supabase = this.supabaseService.getClient();
+
+  try {
+    // 1. Récupérer le cours avec sa spécialité
+    const { data: cours, error: coursError } = await supabase
+      .from('cours')
+      .select(`
+        *,
+        specialite:id_specialite (
+          id_specialite,
+          intitule_specialite,
+          description_specialite
+        )
+      `)
+      .eq('id_cours', idCours)
+      .single();
+
+    if (coursError || !cours) {
+      throw new NotFoundException(`Cours avec l'ID ${idCours} non trouvé`);
+    }
+
+    // 2. Initialiser les valeurs par défaut
+    let isEnrolled = false;
+    let canAccessContent = false;
+    let enrollmentData = null;
+
+    // 3. Si un étudiant est connecté, vérifier son inscription
+    if (idCompte) {
+      // Récupérer l'id_student depuis id_compte
+      const { data: student, error: studentError } = await supabase
+        .from('student')
+        .select('id_student')
+        .eq('id_compte', idCompte)
+        .single();
+
+      if (!studentError && student) {
+        // Vérifier l'inscription
+        const { data: enrollment, error: enrollError } = await supabase
+          .from('student_cours')
+          .select('*')
+          .eq('id_cours', idCours)
+          .eq('id_student', student.id_student)
+          .single();
+
+        if (!enrollError && enrollment) {
+          isEnrolled = true;
+          canAccessContent = true;
+          enrollmentData = enrollment;
+        }
+      }
+    }
+
+    // 4. Retourner toutes les infos
+    return {
+      ...cours,
+      specialite: cours.specialite?.intitule_specialite || 'Non spécifié',
+      isEnrolled,
+      canAccessContent,
+      enrollmentData,
+    };
+  } catch (error: any) {
+    console.error('❌ getCourseWithEnrollmentStatus error:', error);
+    if (error.status) throw error;
+    throw new BadRequestException(error.message || 'Erreur lors de la récupération du cours');
+  }
+}
+
+
+}
+
+
 
 
