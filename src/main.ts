@@ -1,4 +1,4 @@
-
+import * as dotenv from 'dotenv';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
@@ -11,7 +11,10 @@ async function bootstrap() {
   
   // CORS
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+   //origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: '*', // Permet tous les domaines (pour dev uniquement)
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    
     credentials: true,
   });
 
