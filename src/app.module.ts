@@ -12,11 +12,9 @@ import {EbookModule} from './modules/ebooks/ebook.module';
 import * as multer from 'multer';
 import { MulterModule } from '@nestjs/platform-express';
 import { AdminModule } from './modules/admin/admin.module'; // Import AdminModule
-import { ConfigModule } from '@nestjs/config';
-import {WorkshopsModule} from './modules/workshops/workshops.module'
-import { ProfileModule } from './modules/profile/profile.module';
 import { LessonsModule } from './modules/Lecons/lessons.module';
 import { CoursesModule } from './modules/courses/courses.module';
+import { TrainingModule } from './modules/Training/training.module';
 
 @Module({
   imports: [
@@ -41,6 +39,9 @@ import { CoursesModule } from './modules/courses/courses.module';
     ProfileModule,
     AdminModule,
     LessonsModule,
+    CoursesModule,
+    TrainingModule
+
     CoursesModule
     
     
