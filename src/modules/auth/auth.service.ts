@@ -36,6 +36,7 @@ export class AuthService {
 
     // 3. Trim du statut pour éviter les espaces CHAR
     const statutTrimmed = data.statut?.trim();
+  let username = data.username?.trim();
 
     // 4. Vérifier le statut pour les trainers désactivés
     if (data.type_compte === 'trainer' && statutTrimmed === 'deactive') {
@@ -66,7 +67,8 @@ export class AuthService {
       sub: data.id_compte, 
       email: data.email,
       role: data.type_compte,
-      statut: statutTrimmed || 'active'
+      statut: statutTrimmed || 'active',
+       username: username 
     };
     const token = this.jwtService.sign(payload);
 
@@ -78,7 +80,8 @@ export class AuthService {
         id: data.id_compte,
         email: data.email,
         nom: data.nom,
-        prenom: data.prenom
+        prenom: data.prenom,
+         username: username 
       }
     };
   }
