@@ -6,6 +6,7 @@ import { SharedAdminModule } from './shared-admin.module';
 import { SupabaseService } from '../../supabase/supabase.service';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ProfileAdminModule } from './profile_admin/profile_admin.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     SharedAdminModule, 
     TrainerRequestsModule,
     UserManagementModule,
+    ProfileAdminModule,
     MailerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

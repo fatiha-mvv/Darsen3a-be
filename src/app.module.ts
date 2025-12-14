@@ -2,23 +2,19 @@ import { Module } from '@nestjs/common';
 import { CompteModule } from './modules/compte/compte.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SpecialitesModule } from './modules/specialites/specialites.module';
-import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; // ← Ajout
-import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajout
+import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; 
+import { UsersModule } from './modules/users/trainer/trainer.module'; 
 import { StudentModule } from './modules/users/student/student.module';
-import { ConfigModule } from '@nestjs/config';
-
 import {EbookModule} from './modules/ebooks/ebook.module';
-
-//ajouté pour upload fichier ebook
 import * as multer from 'multer';
 import { MulterModule } from '@nestjs/platform-express';
-import { AdminModule } from './modules/admin/admin.module'; // Import AdminModule
+import { AdminModule } from './modules/admin/admin.module';
 import { LessonsModule } from './modules/Lecons/lessons.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { TrainingModule } from './modules/Training/training.module';
-import {WorkshopsModule} from './modules/workshops/workshops.module';
-import {ProfileModule} from './modules/profile/profile.module';
-
+import { ConfigModule } from '@nestjs/config';
+import { WorkshopsModule } from './modules/workshops/workshops.module';
+import { ProfileModule } from './modules/profile/profile.module';
 
 @Module({
   imports: [
@@ -36,7 +32,7 @@ import {ProfileModule} from './modules/profile/profile.module';
     CompteModule,
     SpecialitesModule,
     HeuresMeetingModule,
-    UsersModule,  // ← Ajout
+    UsersModule, 
     StudentModule,
     WorkshopsModule,
     EbookModule,
@@ -44,8 +40,7 @@ import {ProfileModule} from './modules/profile/profile.module';
     AdminModule,
     LessonsModule,
     CoursesModule,
-    TrainingModule,
-    CoursesModule,
+    TrainingModule
     
     
   ],
