@@ -57,36 +57,44 @@ export class WorkshopsController {
   @UseGuards(JwtAuthGuard)
   async enrollStudent(
     @Param('id') id: string,
+    @Body() enrollDto: EnrollWorkshopDto,
     @Request() req,
   ) {
     try {
       console.log('📝 ENROLL - req.user:', req.user);
+      console.log('📝 ENROLL - body:', enrollDto);
 
       // ✅ Vérification 1: Utilisateur connecté
       if (!req.user) {
         throw new UnauthorizedException('Vous devez être connecté pour vous inscrire');
       }
 
-      // ✅ Vérification 2: Rôle = student
+      // ✅ Vérification 2: Rôle = apprenant (student)
       const userRole = req.user.role?.toLowerCase();
       console.log('👤 Role:', userRole);
 
-      if (userRole !== 'student') {
+      if (userRole !== 'apprenant') {
         throw new ForbiddenException('Seuls les étudiants peuvent s\'inscrire aux ateliers');
       }
 
-      // ✅ Récupérer l'ID du student
-      const idStudent = req.user.sub || req.user.id || req.user.id_student;
-      console.log('🔑 ID Student:', idStudent);
+      // ✅ Récupérer l'ID compte depuis le token
+      const idCompte = req.user.sub || req.user.id;
+      console.log('🔑 ID Compte depuis token:', idCompte);
 
-      if (!idStudent) {
-        throw new BadRequestException('ID étudiant manquant dans le token');
+      if (!idCompte) {
+        throw new BadRequestException('ID compte manquant dans le token');
       }
 
       const workshopId = parseInt(id);
       
-      // ✅ Appel au service
-      return await this.workshopsService.enrollStudent(workshopId, idStudent);
+      // ✅ IMPORTANT: Le studentId dans le body correspond à id_compte
+      // Le service se chargera de récupérer id_student depuis la table student
+      const studentIdFromBody = enrollDto.studentId;
+      
+      console.log('🎯 Appel service avec:', { workshopId, studentIdFromBody, idCompte });
+
+      // ✅ Appel au service avec l'ID du body (qui est en fait id_compte)
+      return await this.workshopsService.enrollStudent(workshopId, studentIdFromBody);
 
     } catch (error: any) {
       console.error('❌ Controller error:', error);

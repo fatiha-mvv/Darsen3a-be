@@ -99,9 +99,9 @@ export class UpdateWorkshopDto {
   image_url?: string;
 }
 
-// ✅ NOUVEAU DTO pour l'inscription à un atelier
+// ✅ DTO pour l'inscription à un atelier
 export class EnrollWorkshopDto {
   @IsInt()
-  @IsNotEmpty({ message: 'L\'ID de l\'atelier est obligatoire' })
-  id_atelier: number;
+  @IsNotEmpty({ message: "L'ID de l'étudiant est obligatoire" })
+  studentId: number;
 }
