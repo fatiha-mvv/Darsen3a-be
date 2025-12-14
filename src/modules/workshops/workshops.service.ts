@@ -7,15 +7,32 @@ export class WorkshopsService {
   constructor(private readonly supabaseService: SupabaseService) {}
 
   /**
-   * ✅ NOUVELLE MÉTHODE: Inscription d'un étudiant à un atelier gratuit
+   * ✅ Inscription d'un étudiant à un atelier gratuit
+   * @param idAtelier - ID de l'atelier
+   * @param idCompte - ID du compte (qui sera converti en id_student)
    */
-  async enrollStudent(idAtelier: number, idStudent: number) {
+  async enrollStudent(idAtelier: number, idCompte: number) {
     const supabase = this.supabaseService.getClient();
 
     try {
-      console.log('🎯 Inscription:', { idAtelier, idStudent });
+      console.log('🎯 Inscription:', { idAtelier, idCompte });
 
-      // ✅ ÉTAPE 1: Vérifier que l'atelier existe
+      // ✅ ÉTAPE 1: Récupérer l'id_student depuis id_compte
+      const { data: studentData, error: studentLookupError } = await supabase
+        .from('student')
+        .select('id_student')
+        .eq('id_compte', idCompte)
+        .single();
+
+      if (studentLookupError || !studentData) {
+        console.error('❌ Étudiant non trouvé pour id_compte:', idCompte);
+        throw new BadRequestException('Profil étudiant non trouvé. Veuillez contacter le support.');
+      }
+
+      const idStudent = studentData.id_student;
+      console.log('✅ ID Student trouvé:', idStudent);
+
+      // ✅ ÉTAPE 2: Vérifier que l'atelier existe
       const { data: atelier, error: atelierError } = await supabase
         .from('atelier')
         .select('*')
@@ -29,25 +46,32 @@ export class WorkshopsService {
       console.log('📋 Atelier:', { 
         id: atelier.id_atelier, 
         titre: atelier.titre_atelier,
-        prix: atelier.prix_atelier 
+        prix: atelier.prix_atelier,
+        nombre_place_max: atelier.nombre_place_max
       });
 
-      // ✅ ÉTAPE 2: Vérifier que l'atelier est gratuit
+      // ✅ ÉTAPE 3: Vérifier que l'atelier est gratuit
       if (atelier.prix_atelier !== 0) {
         throw new BadRequestException('Seuls les ateliers gratuits permettent une inscription directe');
       }
 
-      // ✅ ÉTAPE 3: Vérifier qu'il reste des places
-      const { count: inscriptionsCount } = await supabase
+      // ✅ ÉTAPE 4: Compter les inscriptions RÉELLES depuis student_atelier
+      const { count: inscriptionsCount, error: countError } = await supabase
         .from('student_atelier')
         .select('*', { count: 'exact', head: true })
         .eq('id_atelier', idAtelier);
 
-      const placesRestantes = atelier.nombre_place_max - (inscriptionsCount || 0);
+      if (countError) {
+        console.error('❌ Erreur comptage inscriptions:', countError);
+        throw new BadRequestException('Erreur lors de la vérification des places');
+      }
+
+      const placesOccupees = inscriptionsCount || 0;
+      const placesRestantes = atelier.nombre_place_max - placesOccupees;
 
       console.log('🪑 Places:', { 
         max: atelier.nombre_place_max, 
-        occupées: inscriptionsCount || 0,
+        occupées: placesOccupees,
         restantes: placesRestantes 
       });
 
@@ -55,27 +79,24 @@ export class WorkshopsService {
         throw new BadRequestException('Atelier complet, aucune place disponible');
       }
 
-      // ✅ ÉTAPE 4: Vérifier que l'étudiant existe
-      const { data: student, error: studentError } = await supabase
-        .from('student')
-        .select('id_student')
-        .eq('id_student', idStudent)
-        .single();
-
-      if (studentError || !student) {
-        throw new BadRequestException('Étudiant non trouvé');
-      }
-
       // ✅ ÉTAPE 5: Vérifier que l'étudiant n'est pas déjà inscrit
-      const { data: existingEnrollment, error: checkError } = await supabase
+      const { data: existingEnrollment } = await supabase
         .from('student_atelier')
         .select('*')
         .eq('id_student', idStudent)
         .eq('id_atelier', idAtelier)
-        .single();
+        .maybeSingle();
 
       if (existingEnrollment) {
-        throw new BadRequestException('Vous êtes déjà inscrit à cet atelier');
+        return {
+          success: true,
+          message: 'Vous êtes déjà inscrit à cet atelier',
+          data: {
+            id_atelier: idAtelier,
+            titre_atelier: atelier.titre_atelier,
+            already_enrolled: true,
+          },
+        };
       }
 
       // ✅ ÉTAPE 6: Créer l'inscription
@@ -103,14 +124,9 @@ export class WorkshopsService {
         success: true,
         message: 'Inscription réussie à l\'atelier gratuit',
         data: {
-          id_student: idStudent,
           id_atelier: idAtelier,
-          date_inscription: dateInscription,
-          atelier: {
-            titre: atelier.titre_atelier,
-            date_debut: atelier.date_debut_atelier,
-            adresse: atelier.adresse_atelier,
-          },
+          titre_atelier: atelier.titre_atelier,
+          already_enrolled: false,
         },
       };
 
@@ -125,13 +141,15 @@ export class WorkshopsService {
     }
   }
 
+  /**
+   * ✅ Créer un atelier
+   */
   async create(dto: CreateWorkshopDto, image?: Express.Multer.File) {
     const supabase = this.supabaseService.getClient();
 
     try {
       let imageUrl: string | null = null;
 
-      // Upload de l'image si fournie
       if (image) {
         const timestamp = Date.now();
         const fileName = `workshop_${timestamp}_${image.originalname}`;
@@ -157,7 +175,6 @@ export class WorkshopsService {
 
       const dateCreation = dto.date_creation_atelier || new Date().toISOString().split('T')[0];
 
- 
       const { data, error } = await supabase
         .from('atelier')
         .insert([
@@ -192,10 +209,12 @@ export class WorkshopsService {
     }
   }
 
+  /**
+   * ✅ Récupérer tous les ateliers d'un formateur avec le VRAI nombre d'inscrits
+   */
   async findAllByTrainer(idFormateur: number) {
     const supabase = this.supabaseService.getClient();
 
- 
     const { data: ateliers, error: ateliersError } = await supabase
       .from('atelier')
       .select(`
@@ -211,7 +230,7 @@ export class WorkshopsService {
       throw new Error(ateliersError.message);
     }
 
-
+    // ✅ Pour chaque atelier, compter les inscriptions RÉELLES depuis student_atelier
     const ateliersWithEnrollment = await Promise.all(
       ateliers.map(async (atelier) => {
         const { count, error: countError } = await supabase
@@ -219,10 +238,18 @@ export class WorkshopsService {
           .select('*', { count: 'exact', head: true })
           .eq('id_atelier', atelier.id_atelier);
 
+        const enrolledStudents = count || 0;
+
+        console.log(`Atelier ${atelier.id_atelier} "${atelier.titre_atelier}":`, {
+          nombre_place_max: atelier.nombre_place_max,
+          enrolledStudents: enrolledStudents,
+          placesRestantes: atelier.nombre_place_max - enrolledStudents
+        });
+
         return {
           ...atelier,
           specialite: atelier.specialite?.intitule_specialite || 'Non spécifié',
-          enrolledStudents: count || 0,
+          enrolledStudents: enrolledStudents,
         };
       })
     );
@@ -230,6 +257,9 @@ export class WorkshopsService {
     return ateliersWithEnrollment;
   }
 
+  /**
+   * ✅ Récupérer un atelier par ID avec le VRAI nombre d'inscrits
+   */
   async findOne(id: number) {
     const supabase = this.supabaseService.getClient();
 
@@ -249,6 +279,7 @@ export class WorkshopsService {
       throw new Error(`Atelier avec l'ID ${id} non trouvé`);
     }
 
+    // ✅ Récupérer la spécialité
     let specialiteNom = 'Non spécifié';
     if (atelier.id_specialite) {
       const { data: specialiteData } = await supabase
@@ -262,6 +293,7 @@ export class WorkshopsService {
       }
     }
 
+    // ✅ Récupérer les infos du formateur
     let formateurData: {
       id_formateur: number;
       prenom: string;
@@ -333,15 +365,28 @@ export class WorkshopsService {
       }
     }
 
-    const { count } = await supabase
+    // ✅ Compter les inscriptions RÉELLES depuis student_atelier
+    const { count, error: countError } = await supabase
       .from('student_atelier')
       .select('*', { count: 'exact', head: true })
       .eq('id_atelier', id);
 
+    if (countError) {
+      console.error('❌ Erreur comptage inscriptions:', countError);
+    }
+
+    const enrolledStudents = count || 0;
+
+    console.log(`📊 Atelier ${id}:`, {
+      nombre_place_max: atelier.nombre_place_max,
+      enrolledStudents: enrolledStudents,
+      placesRestantes: atelier.nombre_place_max - enrolledStudents
+    });
+
     const response = {
       ...atelier,
       specialite: specialiteNom,
-      enrolledStudents: count || 0,
+      enrolledStudents: enrolledStudents,
       formateur: formateurData,
     };
 
@@ -349,11 +394,13 @@ export class WorkshopsService {
     return response;
   }
 
+  /**
+   * ✅ Modifier un atelier
+   */
   async update(id: number, dto: UpdateWorkshopDto, userId: number, image?: Express.Multer.File) {
     const supabase = this.supabaseService.getClient();
 
     try {
-   
       const { data: workshop, error: fetchError } = await supabase
         .from('atelier')
         .select('*')
@@ -379,9 +426,7 @@ export class WorkshopsService {
 
       let imageUrl: string | undefined = undefined;
 
-    
       if (image) {
-    
         if (workshop.image_url) {
           const oldFileName = workshop.image_url.split('/').pop();
           if (oldFileName) {
@@ -391,7 +436,6 @@ export class WorkshopsService {
           }
         }
 
-     
         const timestamp = Date.now();
         const fileName = `workshop_${timestamp}_${image.originalname}`;
 
@@ -406,7 +450,6 @@ export class WorkshopsService {
           throw new Error(`Erreur lors de l'upload de l'image: ${uploadError.message}`);
         }
 
-     
         const { data: urlData } = supabase.storage
           .from('workshop')
           .getPublicUrl(fileName);
@@ -414,13 +457,11 @@ export class WorkshopsService {
         imageUrl = urlData.publicUrl;
       }
 
-    
       const updateData = { ...dto };
       if (imageUrl) {
         updateData.image_url = imageUrl;
       }
 
- 
       const { data, error } = await supabase
         .from('atelier')
         .update(updateData)
@@ -439,11 +480,13 @@ export class WorkshopsService {
     }
   }
 
+  /**
+   * ✅ Supprimer un atelier
+   */
   async remove(id: number, userId: number) {
     const supabase = this.supabaseService.getClient();
 
     try {
-  
       const { data: workshop, error: fetchError } = await supabase
         .from('atelier')
         .select('*')
@@ -458,7 +501,6 @@ export class WorkshopsService {
       console.log('  - Workshop id_formateur:', workshop.id_formateur, typeof workshop.id_formateur);
       console.log('  - User ID:', userId, typeof userId);
       
-     
       const workshopOwnerId = parseInt(workshop.id_formateur);
       const currentUserId = Number(userId);
       
@@ -468,7 +510,6 @@ export class WorkshopsService {
         throw new Error("Vous n'êtes pas autorisé à supprimer cet atelier");
       }
 
-   
       const { count } = await supabase
         .from('student_atelier')
         .select('*', { count: 'exact', head: true })
@@ -478,7 +519,6 @@ export class WorkshopsService {
         throw new Error('Impossible de supprimer un atelier avec des inscriptions');
       }
 
-      
       if (workshop.image_url) {
         const fileName = workshop.image_url.split('/').pop();
         if (fileName) {
@@ -488,7 +528,6 @@ export class WorkshopsService {
         }
       }
 
-  
       const { error } = await supabase
         .from('atelier')
         .delete()
