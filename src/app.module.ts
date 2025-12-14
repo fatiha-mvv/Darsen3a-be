@@ -5,6 +5,7 @@ import { SpecialitesModule } from './modules/specialites/specialites.module';
 import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; // ← Ajout
 import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajout
 import { StudentModule } from './modules/users/student/student.module';
+import { ConfigModule } from '@nestjs/config';
 
 import {EbookModule} from './modules/ebooks/ebook.module';
 
@@ -15,6 +16,9 @@ import { AdminModule } from './modules/admin/admin.module'; // Import AdminModul
 import { LessonsModule } from './modules/Lecons/lessons.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { TrainingModule } from './modules/Training/training.module';
+import {WorkshopsModule} from './modules/workshops/workshops.module';
+import {ProfileModule} from './modules/profile/profile.module';
+
 
 @Module({
   imports: [
@@ -40,9 +44,8 @@ import { TrainingModule } from './modules/Training/training.module';
     AdminModule,
     LessonsModule,
     CoursesModule,
-    TrainingModule
-
-    CoursesModule
+    TrainingModule,
+    CoursesModule,
     
     
   ],
