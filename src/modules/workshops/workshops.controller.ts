@@ -11,18 +11,108 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { WorkshopsService } from './workshops.service';
-import { CreateWorkshopDto, UpdateWorkshopDto } from './dto/workshops.dto';
+import { CreateWorkshopDto, UpdateWorkshopDto, EnrollWorkshopDto } from './dto/workshops.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 
 @Controller('api/workshops')
-@UseGuards(JwtAuthGuard)
 export class WorkshopsController {
   constructor(private readonly workshopsService: WorkshopsService) {}
 
+  // ========================================
+  // ROUTES PUBLIQUES (sans authentification)
+  // ========================================
+
+  /**
+   * 🌐 GET /api/workshops/trainer/:idFormateur
+   * Récupérer tous les ateliers d'un formateur (PUBLIC)
+   */
+  @Get('trainer/:idFormateur')
+  async findAllByTrainer(@Param('idFormateur') idFormateur: string) {
+    return this.workshopsService.findAllByTrainer(parseInt(idFormateur));
+  }
+
+  /**
+   * 🌐 GET /api/workshops/:id
+   * Récupérer les détails d'un atelier (PUBLIC)
+   */
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.workshopsService.findOne(parseInt(id));
+  }
+
+  // ========================================
+  // ROUTES PROTÉGÉES (avec authentification)
+  // ========================================
+
+  /**
+   * 🔒 POST /api/workshops/:id/enroll
+   * Inscription d'un étudiant à un atelier gratuit (PROTÉGÉ - STUDENT UNIQUEMENT)
+   */
+  @Post(':id/enroll')
+  @UseGuards(JwtAuthGuard)
+  async enrollStudent(
+    @Param('id') id: string,
+    @Body() enrollDto: EnrollWorkshopDto,
+    @Request() req,
+  ) {
+    try {
+      console.log('📝 ENROLL - req.user:', req.user);
+      console.log('📝 ENROLL - body:', enrollDto);
+
+      // ✅ Vérification 1: Utilisateur connecté
+      if (!req.user) {
+        throw new UnauthorizedException('Vous devez être connecté pour vous inscrire');
+      }
+
+      // ✅ Vérification 2: Rôle = apprenant (student)
+      const userRole = req.user.role?.toLowerCase();
+      console.log('👤 Role:', userRole);
+
+      if (userRole !== 'apprenant') {
+        throw new ForbiddenException('Seuls les étudiants peuvent s\'inscrire aux ateliers');
+      }
+
+      // ✅ Récupérer l'ID compte depuis le token
+      const idCompte = req.user.sub || req.user.id;
+      console.log('🔑 ID Compte depuis token:', idCompte);
+
+      if (!idCompte) {
+        throw new BadRequestException('ID compte manquant dans le token');
+      }
+
+      const workshopId = parseInt(id);
+      
+      // ✅ IMPORTANT: Le studentId dans le body correspond à id_compte
+      // Le service se chargera de récupérer id_student depuis la table student
+      const studentIdFromBody = enrollDto.studentId;
+      
+      console.log('🎯 Appel service avec:', { workshopId, studentIdFromBody, idCompte });
+
+      // ✅ Appel au service avec l'ID du body (qui est en fait id_compte)
+      return await this.workshopsService.enrollStudent(workshopId, studentIdFromBody);
+
+    } catch (error: any) {
+      console.error('❌ Controller error:', error);
+      
+      if (error instanceof UnauthorizedException || error instanceof ForbiddenException) {
+        throw error;
+      }
+      
+      throw new BadRequestException(error.message || 'Inscription échouée');
+    }
+  }
+
+  /**
+   * 🔒 POST /api/workshops
+   * Créer un nouvel atelier (PROTÉGÉ)
+   */
   @Post()
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(
     FileInterceptor('image', {
       fileFilter: (req, file, cb) => {
@@ -82,17 +172,12 @@ export class WorkshopsController {
     }
   }
 
-  @Get('trainer/:idFormateur')
-  async findAllByTrainer(@Param('idFormateur') idFormateur: string) {
-    return this.workshopsService.findAllByTrainer(parseInt(idFormateur));
-  }
-
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.workshopsService.findOne(parseInt(id));
-  }
-
+  /**
+   * 🔒 PUT /api/workshops/:id
+   * Modifier un atelier (PROTÉGÉ)
+   */
   @Put(':id')
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(
     FileInterceptor('image', {
       fileFilter: (req, file, cb) => {
@@ -118,7 +203,6 @@ export class WorkshopsController {
     try {
       console.log('🔄 UPDATE - req.user:', req.user);
       
-      // ✅ FIX: Récupérer l'ID du formateur de manière flexible
       const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
       
       console.log('🔑 ID Formateur extrait:', idFormateur);
@@ -127,7 +211,6 @@ export class WorkshopsController {
         throw new BadRequestException('ID formateur manquant dans le token');
       }
 
-      // Construction du DTO (seulement les champs fournis)
       const dto: UpdateWorkshopDto = {};
       
       if (body.id_specialite) dto.id_specialite = parseInt(body.id_specialite);
@@ -148,12 +231,16 @@ export class WorkshopsController {
     }
   }
 
+  /**
+   * 🔒 DELETE /api/workshops/:id
+   * Supprimer un atelier (PROTÉGÉ)
+   */
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   async remove(@Param('id') id: string, @Request() req) {
     try {
       console.log('🗑️ DELETE - req.user:', req.user);
       
-      // ✅ FIX: Récupérer l'ID du formateur de manière flexible
       const idFormateur = req.user.sub || req.user.id || req.user.id_formateur;
       
       console.log('🔑 ID Formateur extrait:', idFormateur);
