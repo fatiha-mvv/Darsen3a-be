@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { CompteModule } from './modules/compte/compte.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SpecialitesModule } from './modules/specialites/specialites.module';
@@ -15,7 +16,8 @@ import { AdminModule } from './modules/admin/admin.module'; // Import AdminModul
 import { LessonsModule } from './modules/Lecons/lessons.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { TrainingModule } from './modules/Training/training.module';
-
+import { ProfileModule } from './modules/profile/profile.module';
+import { WorkshopsModule } from './modules/workshops/workshops.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -40,9 +42,9 @@ import { TrainingModule } from './modules/Training/training.module';
     AdminModule,
     LessonsModule,
     CoursesModule,
-    TrainingModule
+    TrainingModule,
 
-    CoursesModule
+    CoursesModule,
     
     
   ],

@@ -67,7 +67,6 @@ export class CoursesController {
 
 
 @Get(':id')
-// ✅ PAS de @Public() - laisse PublicOrJwtGuard gérer
 async findOne(@Param('id') id: string, @Request() req) {
   console.log('🔍 GET Course Controller - Headers:', req.headers.authorization);
   console.log('🔍 GET Course Controller - req.user:', req.user);
