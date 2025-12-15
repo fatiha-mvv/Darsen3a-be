@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { CompteModule } from './modules/compte/compte.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SpecialitesModule } from './modules/specialites/specialites.module';
@@ -40,7 +41,9 @@ import { ProfileModule } from './modules/profile/profile.module';
     AdminModule,
     LessonsModule,
     CoursesModule,
-    TrainingModule
+    TrainingModule,
+
+    CoursesModule,
     
     
   ],
