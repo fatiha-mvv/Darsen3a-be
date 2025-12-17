@@ -15,6 +15,7 @@ import { TrainingModule } from './modules/Training/training.module';
 import { ConfigModule } from '@nestjs/config';
 import { WorkshopsModule } from './modules/workshops/workshops.module';
 import { ProfileModule } from './modules/profile/profile.module';
+import { PaymentModule } from './modules/payment/payment.module';
 
 @Module({
   imports: [
@@ -40,7 +41,8 @@ import { ProfileModule } from './modules/profile/profile.module';
     AdminModule,
     LessonsModule,
     CoursesModule,
-    TrainingModule
+    TrainingModule,
+    PaymentModule
     
     
   ],
