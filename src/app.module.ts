@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { CompteModule } from './modules/compte/compte.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SpecialitesModule } from './modules/specialites/specialites.module';
@@ -16,6 +17,7 @@ import { ConfigModule } from '@nestjs/config';
 import { WorkshopsModule } from './modules/workshops/workshops.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import {StudentProfileModule} from './modules/profile-student/student-profile.module';
 
 @Module({
   imports: [
@@ -43,7 +45,7 @@ import { PaymentModule } from './modules/payment/payment.module';
     CoursesModule,
     TrainingModule,
     PaymentModule
-    
+    StudentProfileModule,
     
   ],
 })

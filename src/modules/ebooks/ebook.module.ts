@@ -4,10 +4,12 @@ import { EbookController } from './ebook.controller';
 import { EbookService } from './ebook.service';
 import { SupabaseModule } from '../../supabase/supabase.module';
 import * as multer from 'multer';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
     SupabaseModule,
+    NotificationModule,
     MulterModule.register({
       storage: multer.memoryStorage(),
       limits: {
