@@ -15,7 +15,11 @@ import { CoursesModule } from './modules/courses/courses.module';
 import { TrainingModule } from './modules/Training/training.module';
 import { ConfigModule } from '@nestjs/config';
 import { WorkshopsModule } from './modules/workshops/workshops.module';
+<<<<<<< HEAD
 import { ProfileModule } from './modules/profile/profile.module';
+=======
+import {StudentProfileModule} from './modules/profile-student/student-profile.module';
+>>>>>>> 4e58de0 (add profile student back and front)
 
 @Module({
   imports: [
@@ -44,7 +48,7 @@ import { ProfileModule } from './modules/profile/profile.module';
     TrainingModule,
 
     CoursesModule,
-    
+    StudentProfileModule,
     
   ],
 })
