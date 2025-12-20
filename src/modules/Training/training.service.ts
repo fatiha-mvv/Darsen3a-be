@@ -48,8 +48,10 @@ export class TrainingService {
 
       // Transformer les données pour le frontend
       const result = ateliers.map(atelier => {
-   
-        
+         // Gérer si formateur est un tableau ou un objet
+      const formateurData = Array.isArray(atelier.formateur) ? atelier.formateur[0] : atelier.formateur;
+      const specialiteData = Array.isArray(atelier.specialite) ? atelier.specialite[0] : atelier.specialite;
+
         return {
           id: atelier.id_atelier,
           titre: atelier.titre_atelier,
@@ -59,12 +61,12 @@ export class TrainingService {
           
           // Données du formateur (relation Many-to-One, donc objet unique)
           formateurId: atelier.id_formateur,
-          formateurNom: atelier.formateur?.[0]?.nom_formateur,
-          formateurPrenom: atelier.formateur?.[0]?.prenom_formateur,
-          
+          formateurNom: formateurData?.nom_formateur || null,
+          formateurPrenom: formateurData?.prenom_formateur || null,
+
           // Données de la spécialité (relation Many-to-One, donc objet unique)
           specialiteId: atelier.id_specialite,
-          specialiteNom: atelier.specialite?.[0]?.intitule_specialite,
+          specialiteNom: specialiteData?.intitule_specialite,
 
           // Nombre d'étudiants (relation Many-to-Many, donc tableau)
           nombreEtudiants: atelier.student_atelier?.length || 0,
@@ -84,89 +86,78 @@ export class TrainingService {
 
 
   // Récupérer tous les cours avec formateur, spécialité et nombre d'étudiants
-  async getAllCours() {
-    const client = this.supabaseService.getClient();
+async getAllCours() {
+  const client = this.supabaseService.getClient();
 
-    try {
-      console.log('🔍 Début de la récupération des cours...');
-      
-      const { data: cours, error } = await client
-        .from('cours')
-        .select(`
-          id_cours,
-          titre_cours,
-          niveau_cours,
-          prix_cours,
-          type_cours,
-          id_formateur,
-          id_specialite,
-          miniature_cours,
-          formateur!inner (
-            nom_formateur,
-            prenom_formateur
-          ),
-          specialite!inner (
-            intitule_specialite
-          ),
-          student_cours (
-            id_student
-          )
-        `);
+  try {
+    console.log('🔍 Début de la récupération des cours...');
+    
+    const { data: cours, error } = await client
+      .from('cours')
+      .select(`
+        id_cours,
+        titre_cours,
+        niveau_cours,
+        prix_cours,
+        type_cours,
+        id_formateur,
+        id_specialite,
+        miniature_cours,
+        formateur (
+          nom_formateur,
+          prenom_formateur
+        ),
+        specialite (
+          intitule_specialite
+        ),
+        student_cours (
+          id_student
+        )
+      `);
 
-      console.log('📊 Error:', error);
-      console.log('📊 Data:', JSON.stringify(cours, null, 2));
-      console.log('📊 Nombre de cours:', cours?.length);
-
-      if (error) {
-        console.error('❌ Erreur Supabase:', error);
-        throw new BadRequestException(`Erreur lors de la récupération des cours: ${error.message}`);
-      }
-
-      if (!cours || cours.length === 0) {
-        console.log('⚠️ Aucun cours trouvé');
-        return [];
-      }
-
-      // Transformer les données pour le frontend
-      const result = cours.map(c => {
-        console.log('🔄 Transformation cours:', c.id_cours);
-        console.log('   - Formateur:', c.formateur);
-        console.log('   - Specialite:', c.specialite);
-        console.log('   - Students:', c.student_cours);
-        
-        return {
-          id: c.id_cours,
-          titre: c.titre_cours,
-          niveau: c.niveau_cours,
-          prix: c.prix_cours,
-          typeCours: c.type_cours,
-          imageUrl: c.miniature_cours,
-
-          
-          // Données du formateur (relation Many-to-One, donc objet unique)
-          formateurId: c.id_formateur,
-          formateurNom: c.formateur?.[0]?.nom_formateur,
-          formateurPrenom: c.formateur?.[0]?.prenom_formateur,
-          
-          // Données de la spécialité (relation Many-to-One, donc objet unique)
-          specialiteId: c.id_specialite,
-          specialiteNom: c.specialite?.[0]?.intitule_specialite,
-
-          // Nombre d'étudiants (relation Many-to-Many, donc tableau)
-          nombreEtudiants: c.student_cours?.length || 0,
-        };
-      });
-
-      console.log('✅ Cours transformés avec succès:', result.length);
-      return result;
-      
-    } catch (error: any) {
-      console.error('💥 Erreur dans getAllCours:', error);
-      throw new BadRequestException(`Erreur lors de la récupération des cours: ${error.message}`);
+    if (error) {
+      console.error('❌ Erreur Supabase:', error);
+      throw new BadRequestException(`Erreur: ${error.message}`);
     }
+
+    if (!cours || cours.length === 0) {
+      return [];
+    }
+
+    // Transformer les données
+    const result = cours.map(c => {
+      console.log('🔄 Cours brut de Supabase:', JSON.stringify(c, null, 2));
+      console.log('   Formateur type:', Array.isArray(c.formateur) ? 'ARRAY' : 'OBJECT');
+      console.log('   Formateur contenu:', c.formateur);
+      
+      // Gérer si formateur est un tableau ou un objet
+      const formateurData = Array.isArray(c.formateur) ? c.formateur[0] : c.formateur;
+      const specialiteData = Array.isArray(c.specialite) ? c.specialite[0] : c.specialite;
+      
+      return {
+        id: c.id_cours,
+        titre: c.titre_cours,
+        niveau: c.niveau_cours,
+        prix: c.prix_cours,
+        typeCours: c.type_cours,
+        imageUrl: c.miniature_cours,
+        formateurId: c.id_formateur,
+        formateurNom: formateurData?.nom_formateur || null,
+        formateurPrenom: formateurData?.prenom_formateur || null,
+        specialiteId: c.id_specialite,
+        specialiteNom: specialiteData?.intitule_specialite || null,
+        nombreEtudiants: c.student_cours?.length || 0,
+      };
+    });
+
+    console.log('✅ Premier cours transformé:', result[0]);
+    return result;
+    
+  } catch (error: any) {
+    console.error('💥 Erreur:', error);
+    throw new BadRequestException(`Erreur: ${error.message}`);
   }
-
-
+}
 
     async getAllEbooks() {
     const client = this.supabaseService.getClient();
@@ -214,7 +205,9 @@ export class TrainingService {
         console.log('🔄 Transformation ebook:', ebook.id_ebook);
         console.log('   - Formateur:', ebook.formateur);
         console.log('   - Specialite:', ebook.specialite);
-        
+           // Gérer si formateur est un tableau ou un objet
+        const formateurData = Array.isArray(ebook.formateur) ? ebook.formateur[0] : ebook.formateur;
+        const specialiteData = Array.isArray(ebook.specialite) ? ebook.specialite[0] : ebook.specialite;
         return {
           id: ebook.id_ebook,
           titre: ebook.titre_ebook,
@@ -226,12 +219,12 @@ export class TrainingService {
           
           // Données du formateur (relation Many-to-One, donc objet unique)
           formateurId: ebook.id_formateur,
-          formateurNom: ebook.formateur?.[0]?.nom_formateur,
-          formateurPrenom: ebook.formateur?.[0]?.prenom_formateur,
+           formateurNom: formateurData?.nom_formateur || null,
+           formateurPrenom: formateurData?.prenom_formateur || null,
           
           // Données de la spécialité (relation Many-to-One, donc objet unique)
           specialiteId: ebook.id_specialite,
-          specialiteNom: ebook.specialite?.[0]?.intitule_specialite,
+          specialiteNom: specialiteData?.intitule_specialite,
         };
       });
 
