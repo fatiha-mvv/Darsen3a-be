@@ -5,12 +5,11 @@ import { SpecialitesModule } from './modules/specialites/specialites.module';
 import { HeuresMeetingModule } from './modules/heures_meeting/heures-meeting.module'; // ← Ajout
 import { UsersModule } from './modules/users/trainer/trainer.module'; // ← Ajout
 import { StudentModule } from './modules/users/student/student.module';
-import {WorkshopsModule} from './modules/workshops/workshops.module';
+
 import {EbookModule} from './modules/ebooks/ebook.module';
-import {ProfileModule} from './modules/profile/profile/profile.module';
+
 //ajouté pour upload fichier ebook
 import * as multer from 'multer';
-import { ConfigModule } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
 import { AdminModule } from './modules/admin/admin.module'; // Import AdminModule
 import { LessonsModule } from './modules/Lecons/lessons.module';
@@ -43,6 +42,9 @@ import { TrainingModule } from './modules/Training/training.module';
     CoursesModule,
     TrainingModule
 
+    CoursesModule
+    
+    
   ],
 })
 export class AppModule {}
