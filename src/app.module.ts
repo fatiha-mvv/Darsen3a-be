@@ -17,7 +17,7 @@ import { WorkshopsModule } from './modules/workshops/workshops.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import {StudentProfileModule} from './modules/profile-student/student-profile.module';
-
+import { TrainerFinancesModule } from './modules/trainerFinances/finances.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -44,7 +44,8 @@ import {StudentProfileModule} from './modules/profile-student/student-profile.mo
     CoursesModule,
     TrainingModule,
     PaymentModule,
-    StudentProfileModule
+    StudentProfileModule,
+    TrainerFinancesModule
     
   ],
 })
