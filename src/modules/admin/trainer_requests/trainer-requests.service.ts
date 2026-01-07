@@ -27,26 +27,25 @@ export class TrainerRequestsService {
       `) as unknown as { data: Trainer[]; error: any };
 
     if (error) {
-      console.error('❌ Error fetching pending trainers:', error);
+      console.error(' Error fetching pending trainers:', error);
       throw new UnauthorizedException('Erreur lors de la récupération des formateurs');
     }
 
     if (!data || data.length === 0) {
-      console.log('⚠️ Aucun formateur trouvé dans la base.');
+      console.log(' Aucun formateur trouvé dans la base.');
       return [];
     }
 
-    // 🔍 Debug des données reçues
-    console.log('✅ Raw data from Supabase:', data);
+    console.log(' Raw data from Supabase:', data);
 
-    // ✅ Filtrer uniquement ceux dont le compte a un statut "pending"
+    // Filtrer uniquement ceux dont le compte a un statut "pending"
     const pendingTrainers = data.filter(
       (trainer) => trainer.compte?.statut === 'pending'
     );
 
-    console.log(`🧾 Found ${pendingTrainers.length} pending trainers`);
+    console.log(` Found ${pendingTrainers.length} pending trainers`);
 
-    // ✅ Reformater les données pour le frontend (facultatif)
+    // Reformater les données pour le frontend (facultatif)
     return pendingTrainers.map((trainer) => ({
       id_formateur: trainer.id_formateur,
       id_compte: trainer.id_compte,
@@ -100,7 +99,7 @@ async validateTrainer(formateurId: number, dto: { action: 'accept' | 'reject' })
       .select('id_formateur, type_meeting, date_meeting, id_heure_meeting, lien_meeting')
       .eq('id_formateur', formateurId)
       .single();
-      console.log('📊 Meeting data from database:', data); // Vérifie le type_meetin
+      console.log(' Meeting data from database:', data); // Vérifie le type_meetin
 
     if (error || !data) {
       throw new UnauthorizedException('Détails de la réunion non trouvés');
@@ -155,7 +154,7 @@ async updateTrainerStatus(formateurId: number, newStatus: string): Promise<void>
     throw new UnauthorizedException('Erreur lors de la mise à jour du statut');
   }
 
-  console.log(`✅ Trainer ${formateurId} status updated to: ${newStatus}`);
+  console.log(`Trainer ${formateurId} status updated to: ${newStatus}`);
 } 
 
 async updateMeetingLink(formateurId: number, zoomLink: string ): Promise<void> {
@@ -170,7 +169,7 @@ async updateMeetingLink(formateurId: number, zoomLink: string ): Promise<void> {
     throw new Error('Impossible de mettre à jour le lien de réunion');
   }
 
-  console.log(`✅ Lien de réunion mis à jour pour le formateur ${formateurId}`);
+  console.log(` Lien de réunion mis à jour pour le formateur ${formateurId}`);
 }
 
 
@@ -245,12 +244,12 @@ async getScheduledTrainers(): Promise<Trainer[]> {
     `) as unknown as { data: Trainer[]; error: any };
 
   if (error) {
-    console.error('❌ Error fetching scheduled trainers:', error);
+    console.error('Error fetching scheduled trainers:', error);
     throw new UnauthorizedException('Erreur lors de la récupération des formateurs programmés');
   }
 
   if (!data || data.length === 0) {
-    console.log('⚠️ Aucun formateur programmé trouvé dans la base.');
+    console.log(' Aucun formateur programmé trouvé dans la base.');
     return [];
   }
 
@@ -259,7 +258,7 @@ async getScheduledTrainers(): Promise<Trainer[]> {
     (trainer) => trainer.compte?.statut === 'meeting_scheduled'
   );
 
-  console.log(`📅 Found ${scheduledTrainers.length} scheduled trainers`);
+  console.log(` Found ${scheduledTrainers.length} scheduled trainers`);
 
   return scheduledTrainers.map((trainer) => ({
     id_formateur: trainer.id_formateur,

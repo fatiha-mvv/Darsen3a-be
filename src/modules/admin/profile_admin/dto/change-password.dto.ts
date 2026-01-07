@@ -1,4 +1,3 @@
-// src/modules/admin/profile_admin/dto/change-password.dto.ts
 import { IsString, MinLength, MaxLength, Matches } from 'class-validator';
 
 export class ChangePasswordDto {

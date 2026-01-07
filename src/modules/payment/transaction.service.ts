@@ -1,8 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '../../supabase/supabase.service';
+import { EbookService } from '../ebooks/ebook.service';
+import { CoursesService } from '../courses/courses.service';
+import { WorkshopsService } from '../workshops/workshops.service';
 @Injectable()
 export class TransactionService {
- constructor(private readonly supabaseService: SupabaseService) {}
+   private readonly logger = new Logger(TransactionService.name);
+   constructor(private readonly supabaseService: SupabaseService,
+   private readonly ebookService: EbookService,
+    private readonly coursesService: CoursesService,
+    private readonly workshopsService: WorkshopsService,
+ ) {}
 
   private get supabase() {
     return this.supabaseService.getClient();
@@ -79,40 +87,68 @@ export class TransactionService {
     return data;
   }
 
-  async grantAccessToContent(studentId: number, contentType: string, contentId: number) {
-    let table: string;
-    let data: any = { date_inscription_cours: new Date().toISOString().split('T')[0] };
+ 
+  /**
+   * Donner accès au contenu acheté et notifier le formateur
+   * Cette méthode appelle les services spécifiques qui gèrent l'inscription + notification
+   */
+  async grantAccessToContent(
+    studentId: number,
+    contentType: string,
+    contentId: number,
+  ) {
+    try {
+      // Récupérer l'id_compte du student
+      const { data: student, error: studentError } = await this.supabase
+        .from('student')
+        .select('id_compte')
+        .eq('id_student', studentId)
+        .single();
 
-    switch (contentType) {
-      case 'COURS':
-        table = 'student_cours';
-        data = {
-          id_student: studentId,
-          id_cours: contentId,
-          ...data,
-          statut_cours: 'active',
-        };
-        break;
-      case 'ATELIER':
-        table = 'student_atelier';
-        data = {
-          id_student: studentId,
-          id_atelier: contentId,
-          date_student_atelier: new Date().toISOString().split('T')[0],
-        };
-        break;
-      case 'EBOOK':
-        table = 'student_ebook';
-        data = {
-          id_student: studentId,
-          id_ebook: contentId,
-        };
-        break;
-      default:
-        throw new Error('Invalid content type');
+      if (studentError || !student) {
+        this.logger.error(`Student not found: ${studentId}`);
+        throw new Error('Student not found');
+      }
+
+      const idCompte = student.id_compte;
+
+      // Appeler le service approprié selon le type de contenu
+      switch (contentType) {
+        case 'COURS':
+          this.logger.log(
+            `Enrolling student ${studentId} in course ${contentId}`,
+          );
+          await this.coursesService.paidEnrollStudent(contentId, idCompte);
+          break;
+
+        case 'ATELIER':
+          this.logger.log(
+            `Enrolling student ${studentId} in workshop ${contentId}`,
+          );
+          await this.workshopsService.paidEnrollStudent(contentId, idCompte);
+          break;
+
+        case 'EBOOK':
+          this.logger.log(
+            `Granting ebook ${contentId} access to student ${studentId}`,
+          );
+          await this.ebookService.downloadPaidEbook(contentId, idCompte);
+          break;
+
+        default:
+          this.logger.error(`Invalid content type: ${contentType}`);
+          throw new Error('Invalid content type');
+      }
+
+      this.logger.log(
+        `Successfully granted access to ${contentType} ${contentId} for student ${studentId}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Error granting access to content: ${error.message}`,
+        error.stack,
+      );
+      throw error;
     }
-
-    const { error } = await this.supabase.from(table).insert(data);
-    if (error) throw error;
   }
 }

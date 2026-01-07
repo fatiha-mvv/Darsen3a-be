@@ -18,10 +18,9 @@ import { CoursesService } from './courses.service';
 import { CreateCourseDto, UpdateCourseDto } from './dto/courses.dto';
 import { PublicOrJwtGuard } from '../auth/guards/public-or-jwt.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
-import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('api/courses')
-@UseGuards(PublicOrJwtGuard)
+// @UseGuards(PublicOrJwtGuard)
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
@@ -65,9 +64,15 @@ export class CoursesController {
     return this.coursesService.findAllByTrainer(parseInt(idFormateur));
   }
 
+   //find one for payement
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.coursesService.findOne(parseInt(id));
+  }
+    //find one for payement end
 
-@Get(':id')
-async findOne(@Param('id') id: string, @Request() req) {
+@Get(':id/access')
+async findOneWithEnrollmentStatus(@Param('id') id: string, @Request() req) {
   console.log('🔍 GET Course Controller - Headers:', req.headers.authorization);
   console.log('🔍 GET Course Controller - req.user:', req.user);
   

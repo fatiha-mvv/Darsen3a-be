@@ -122,4 +122,38 @@ export class AuthService {
       isActivated: statutTrimmed === 'active'
     };
   }
+
+  //
+  async getStudentProfile(idCompte: number) {
+  const supabase = this.supabaseService.getClient();
+
+  const { data: student, error } = await supabase
+    .from('student')
+   .select('*')
+    .eq('id_compte', idCompte)
+    .single();
+
+  if (error || !student) {
+    throw new UnauthorizedException('Profil étudiant introuvable');
+  }
+
+  return { ...student, id_compte: idCompte, role: 'apprenant' };
+}
+
+async getTrainerProfile(idCompte: number) {
+  const supabase = this.supabaseService.getClient();
+
+  const { data: trainer, error } = await supabase
+    .from('formateur')
+    .select('*')
+    .eq('id_compte', idCompte)
+    .single();
+
+  if (error || !trainer) {
+    throw new UnauthorizedException('Profil formateur introuvable');
+  }
+
+  return { ...trainer, id_compte: idCompte, role: 'trainer' };
+}
+
 }

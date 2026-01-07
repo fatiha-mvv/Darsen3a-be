@@ -1,4 +1,3 @@
-// admin.module.ts
 import { Module } from '@nestjs/common';
 import { TrainerRequestsModule } from './trainer_requests/trainer-requests.module';
 import { UserManagementModule } from './user_management/user_management.module';

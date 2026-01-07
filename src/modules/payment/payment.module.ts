@@ -6,9 +6,14 @@ import { PayPalService } from '../payment/paypal.service';
 import { TransactionService } from '../payment/transaction.service';
 import { PayoutService } from '../payment/payout.service';
 import { SupabaseModule } from '../../supabase/supabase.module';
+import {EbookModule} from '../ebooks/ebook.module';
+import { CoursesModule } from '../courses/courses.module';
+import { WorkshopsModule } from '../workshops/workshops.module';
+
+
 
 @Module({
-  imports: [ConfigModule,SupabaseModule],
+  imports: [ConfigModule,SupabaseModule,EbookModule,CoursesModule,WorkshopsModule],
   controllers: [PaymentController],
   providers: [
     PaymentService,

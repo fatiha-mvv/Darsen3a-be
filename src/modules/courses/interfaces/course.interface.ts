@@ -1,4 +1,3 @@
-// src/modules/courses/interfaces/course.interface.ts
 export interface Course {
   id_cours: number;
   id_formateur: number;

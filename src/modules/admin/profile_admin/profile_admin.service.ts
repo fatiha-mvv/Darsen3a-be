@@ -1,4 +1,3 @@
-// src/modules/admin/profile_admin/profile_admin.service.ts
 import { Injectable, NotFoundException, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { SupabaseService } from '../../../supabase/supabase.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';

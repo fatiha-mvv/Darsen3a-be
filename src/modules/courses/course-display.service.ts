@@ -18,7 +18,7 @@ export class CourseDisplayService {
     const supabase = this.supabaseService.getClient();
 
     try {
-      // 1️⃣ RÉCUPÉRER LE COURS AVEC SA SPÉCIALITÉ
+      // RÉCUPÉRER LE COURS AVEC SA SPÉCIALITÉ
       const { data: cours, error: coursError } = await supabase
         .from('cours')
         .select(`
@@ -36,13 +36,13 @@ export class CourseDisplayService {
         throw new NotFoundException(`Cours avec l'ID ${idCours} non trouvé`);
       }
 
-      // 2️⃣ INITIALISER LES FLAGS D'ACCÈS (par défaut: accès limité)
+      // INITIALISER LES FLAGS D'ACCÈS (par défaut: accès limité)
       let isEnrolled = false;
       let canAccessContent = false;
       let enrollmentData = null;
       let userType: 'guest' | 'student_not_enrolled' | 'student_enrolled' = 'guest';
 
-      // 3️⃣ SI UTILISATEUR CONNECTÉ → Vérifier son statut
+      //  SI UTILISATEUR CONNECTÉ → Vérifier son statut
       if (idCompte) {
         // Vérifier si c'est un étudiant
         const { data: student, error: studentError } = await supabase
@@ -71,7 +71,7 @@ export class CourseDisplayService {
         }
       }
 
-      // 4️⃣ LOGIQUE D'AFFICHAGE SELON LE TYPE DE COURS
+      //  LOGIQUE D'AFFICHAGE SELON LE TYPE DE COURS
       const isFree = cours.type_cours?.toLowerCase() === 'gratuit';
       
       // Déterminer ce qui doit être visible
@@ -97,7 +97,7 @@ export class CourseDisplayService {
         message: this.getStatusMessage(userType, isFree, isEnrolled),
       };
 
-      // 5️⃣ RETOURNER LES DONNÉES AVEC LES RÈGLES D'AFFICHAGE
+      // RETOURNER LES DONNÉES AVEC LES RÈGLES D'AFFICHAGE
       return {
         // Données du cours
         ...cours,
@@ -117,7 +117,7 @@ export class CourseDisplayService {
       };
 
     } catch (error: any) {
-      console.error('❌ getCourseForDisplay error:', error);
+      console.error(' getCourseForDisplay error:', error);
       if (error.status) throw error;
       throw new BadRequestException(error.message || 'Erreur lors de la récupération du cours');
     }
@@ -143,9 +143,9 @@ async getCourseLessons(idCours: number, idCompte?: number) {
     };
   }
 
-  // ✅ CHANGER ICI : video → lecon
+ 
   const { data: lessons, error } = await supabase
-    .from('lecon')  // ✅ Changé de 'lesson' à 'lecon'
+    .from('lecon')  
     .select('*')
     .eq('id_cours', idCours)
     .order('id_video', { ascending: true });

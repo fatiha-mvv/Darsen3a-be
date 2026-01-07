@@ -141,6 +141,137 @@ export class WorkshopsService {
     }
   }
 
+    /**
+   * ✅ Inscription d'un étudiant à un atelier gratuit
+   * @param idAtelier - ID de l'atelier
+   * @param idCompte - ID du compte (qui sera converti en id_student)
+   */
+  async paidEnrollStudent(idAtelier: number, idCompte: number) {
+    const supabase = this.supabaseService.getClient();
+
+    try {
+      console.log('🎯 Inscription:', { idAtelier, idCompte });
+
+      // ✅ ÉTAPE 1: Récupérer l'id_student depuis id_compte
+      const { data: studentData, error: studentLookupError } = await supabase
+        .from('student')
+        .select('id_student')
+        .eq('id_compte', idCompte)
+        .single();
+
+      if (studentLookupError || !studentData) {
+        console.error('❌ Étudiant non trouvé pour id_compte:', idCompte);
+        throw new BadRequestException('Profil étudiant non trouvé. Veuillez contacter le support.');
+      }
+
+      const idStudent = studentData.id_student;
+      console.log('✅ ID Student trouvé:', idStudent);
+
+      // ✅ ÉTAPE 2: Vérifier que l'atelier existe
+      const { data: atelier, error: atelierError } = await supabase
+        .from('atelier')
+        .select('*')
+        .eq('id_atelier', idAtelier)
+        .single();
+
+      if (atelierError || !atelier) {
+        throw new BadRequestException(`Atelier avec l'ID ${idAtelier} non trouvé`);
+      }
+
+      console.log('📋 Atelier:', { 
+        id: atelier.id_atelier, 
+        titre: atelier.titre_atelier,
+        prix: atelier.prix_atelier,
+        nombre_place_max: atelier.nombre_place_max
+      });
+
+     
+      // ✅ ÉTAPE 4: Compter les inscriptions RÉELLES depuis student_atelier
+      const { count: inscriptionsCount, error: countError } = await supabase
+        .from('student_atelier')
+        .select('*', { count: 'exact', head: true })
+        .eq('id_atelier', idAtelier);
+
+      if (countError) {
+        console.error('❌ Erreur comptage inscriptions:', countError);
+        throw new BadRequestException('Erreur lors de la vérification des places');
+      }
+
+      const placesOccupees = inscriptionsCount || 0;
+      const placesRestantes = atelier.nombre_place_max - placesOccupees;
+
+      console.log('🪑 Places:', { 
+        max: atelier.nombre_place_max, 
+        occupées: placesOccupees,
+        restantes: placesRestantes 
+      });
+
+      if (placesRestantes <= 0) {
+        throw new BadRequestException('Atelier complet, aucune place disponible');
+      }
+
+      // ✅ ÉTAPE 5: Vérifier que l'étudiant n'est pas déjà inscrit
+      const { data: existingEnrollment } = await supabase
+        .from('student_atelier')
+        .select('*')
+        .eq('id_student', idStudent)
+        .eq('id_atelier', idAtelier)
+        .maybeSingle();
+
+      if (existingEnrollment) {
+        return {
+          success: true,
+          message: 'Vous êtes déjà inscrit à cet atelier',
+          data: {
+            id_atelier: idAtelier,
+            titre_atelier: atelier.titre_atelier,
+            already_enrolled: true,
+          },
+        };
+      }
+
+      // ✅ ÉTAPE 6: Créer l'inscription
+      const dateInscription = new Date().toISOString().split('T')[0];
+
+      const { data: enrollment, error: enrollError } = await supabase
+        .from('student_atelier')
+        .insert([
+          {
+            id_student: idStudent,
+            id_atelier: idAtelier,
+            date_student_atelier: dateInscription,
+          },
+        ])
+        .select();
+
+      if (enrollError) {
+        console.error('❌ Erreur inscription:', enrollError);
+        throw new BadRequestException(`Erreur lors de l'inscription: ${enrollError.message}`);
+      }
+
+      console.log('✅ Inscription réussie:', enrollment[0]);
+
+      return {
+        success: true,
+        message: 'Inscription réussie à l\'atelier payant',
+        data: {
+          id_atelier: idAtelier,
+          titre_atelier: atelier.titre_atelier,
+          already_enrolled: false,
+        },
+      };
+
+    } catch (error: any) {
+      console.error('❌ Service enrollStudent error:', error);
+      
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      
+      throw new BadRequestException(error.message || 'Erreur lors de l\'inscription');
+    }
+  }
+
   /**
    * ✅ Créer un atelier
    */

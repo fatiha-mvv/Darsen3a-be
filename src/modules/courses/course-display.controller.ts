@@ -1,4 +1,3 @@
-// src/course-display/course-display.controller.ts
 import { 
   Controller, 
   Get, 
@@ -22,14 +21,12 @@ export class CourseDisplayController {
   @Get(':id')
   @Public()
   async getCourseDetails(@Param('id') id: string, @Request() req) {
-    // ✅ Extraire l'ID compte de toutes les sources possibles
+    // Extraire l'ID compte de toutes les sources possibles
     const idCompte = req.user?.sub || req.user?.id || req.user?.id_compte || null;
     
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('📖 [Controller] GET /course-display/' + id);
-    console.log('📖 [Controller] req.user:', JSON.stringify(req.user, null, 2));
-    console.log('📖 [Controller] Extracted idCompte:', idCompte || 'GUEST');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log(' [Controller] GET /course-display/' + id);
+    console.log(' [Controller] req.user:', JSON.stringify(req.user, null, 2));
+    console.log(' [Controller] Extracted idCompte:', idCompte || 'GUEST');
     
     return this.courseDisplayService.getCourseForDisplay(parseInt(id), idCompte);
   }
@@ -43,8 +40,8 @@ export class CourseDisplayController {
   async getCourseLessons(@Param('id') id: string, @Request() req) {
     const idCompte = req.user?.sub || req.user?.id || req.user?.id_compte || null;
     
-    console.log('📚 [Controller] GET /course-display/' + id + '/lessons');
-    console.log('📚 [Controller] User ID:', idCompte || 'GUEST');
+    console.log('[Controller] GET /course-display/' + id + '/lessons');
+    console.log('[Controller] User ID:', idCompte || 'GUEST');
     
     return this.courseDisplayService.getCourseLessons(parseInt(id), idCompte);
   }
@@ -58,8 +55,8 @@ export class CourseDisplayController {
   async getCourseDocuments(@Param('id') id: string, @Request() req) {
     const idCompte = req.user?.sub || req.user?.id || req.user?.id_compte || null;
     
-    console.log('📄 [Controller] GET /course-display/' + id + '/documents');
-    console.log('📄 [Controller] User ID:', idCompte || 'GUEST');
+    console.log(' [Controller] GET /course-display/' + id + '/documents');
+    console.log(' [Controller] User ID:', idCompte || 'GUEST');
     
     return this.courseDisplayService.getCourseDocuments(parseInt(id), idCompte);
   }

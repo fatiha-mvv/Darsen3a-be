@@ -1,7 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { Formateur } from './formateur.entity';
 import { Specialite } from './specialite.entity';
-// Make sure the file exists at the specified path, or update the path if needed
 import { StudentsAtelier } from './students-atelier.entity';
 
 @Entity('atelier')

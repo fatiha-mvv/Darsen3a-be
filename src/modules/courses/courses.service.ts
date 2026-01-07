@@ -44,7 +44,7 @@ export class CoursesService {
 
       const dateCreation = dto.date_creation_cours || new Date().toISOString().split('T')[0];
 
-      // ✅ NE PAS inclure id_cours ici (il sera auto-généré)
+      //  NE PAS inclure id_cours ici (il sera auto-généré)
       const { data, error } = await supabase
         .from('cours')
         .insert([
@@ -64,14 +64,14 @@ export class CoursesService {
         .select();
 
       if (error) {
-        console.error('❌ Erreur Supabase:', error);
+        console.error(' Erreur Supabase:', error);
         throw new Error(error.message);
       }
 
-      console.log('✅ Cours créé:', data[0]);
+      console.log(' Cours créé:', data[0]);
       return { message: 'Cours créé avec succès', data: data[0] };
     } catch (error: any) {
-      console.error('❌ Service error:', error);
+      console.error(' Service error:', error);
       throw new Error(error.message || 'Erreur lors de la création du cours');
     }
   }
@@ -134,11 +134,11 @@ export class CoursesService {
         throw new Error(`Cours avec l'ID ${id} non trouvé`);
       }
 
-      console.log('🔍 UPDATE COURS - Comparaison IDs:');
+      console.log(' UPDATE COURS - Comparaison IDs:');
       console.log('  - Course id_formateur:', course.id_formateur, typeof course.id_formateur);
       console.log('  - User ID:', userId, typeof userId);
       
-      // ✅ Convertir les deux en nombre pour comparaison
+      //  Convertir les deux en nombre pour comparaison
       const courseOwnerId = Number(course.id_formateur);
       const currentUserId = Number(userId);
       
@@ -202,10 +202,10 @@ export class CoursesService {
         throw new Error(error.message);
       }
 
-      console.log('✅ Cours modifié avec succès:', data[0]);
+      console.log('Cours modifié avec succès:', data[0]);
       return { message: 'Cours modifié avec succès', data: data[0] };
     } catch (error: any) {
-      console.error('❌ Service error:', error);
+      console.error(' Service error:', error);
       throw new Error(error.message || 'Erreur lors de la modification du cours');
     }
   }
@@ -225,7 +225,7 @@ export class CoursesService {
         throw new NotFoundException(`Cours avec l'ID ${id} non trouvé`);
       }
 
-      // ✅ Vérifier que le formateur est propriétaire
+      //  Vérifier que le formateur est propriétaire
       const courseOwnerId = Number(course.id_formateur);
       const currentUserId = Number(userId);
       
@@ -233,7 +233,7 @@ export class CoursesService {
         throw new ForbiddenException("Vous n'êtes pas autorisé à supprimer ce cours");
       }
 
-      // ✅ VÉRIFIER S'IL Y A DES ÉTUDIANTS INSCRITS
+      //  VÉRIFIER S'IL Y A DES ÉTUDIANTS INSCRITS
       const { count, error: countError } = await supabase
         .from('student_cours')
         .select('*', { count: 'exact', head: true })
@@ -267,10 +267,10 @@ export class CoursesService {
         throw new BadRequestException(error.message);
       }
 
-      console.log('✅ Cours supprimé avec succès');
+      console.log(' Cours supprimé avec succès');
       return { message: 'Cours supprimé avec succès' };
     } catch (error: any) {
-      console.error('❌ Service error:', error);
+      console.error(' Service error:', error);
       
       // Si l'erreur est déjà une exception HTTP, la propager
       if (error instanceof BadRequestException || 
@@ -446,14 +446,6 @@ async deleteDocument(idCours: number, idDoc: number, idFormateur: number) {
 
 
 
-
-
-
-
-//============================================
-
-// AJOUTEZ CES MÉTHODES dans votre courses.service.ts existant
-
 // Méthode pour vérifier si un étudiant est inscrit à un cours
 async checkEnrollmentStatus(idCours: number, idStudent: number) {
   const supabase = this.supabaseService.getClient();
@@ -475,101 +467,14 @@ async checkEnrollmentStatus(idCours: number, idStudent: number) {
   };
 }
 
-// Méthode pour inscrire un étudiant à un cours
-// async enrollStudent(idCours: number, idStudent: number) {
-//   const supabase = this.supabaseService.getClient();
 
-//   try {
-//     console.log('🔍 ENROLLMENT - ID Student reçu:', idStudent, typeof idStudent);
-
-//     // 0. Vérifier que l'étudiant existe dans la table student
-//     const { data: studentExists, error: studentError } = await supabase
-//       .from('student')
-//       .select('id_compte,id_student')
-//       .eq('id_compte', idStudent)
-//       .single();
-
-//     if (studentError || !studentExists) {
-//       console.error('❌ Étudiant non trouvé:', studentError);
-//       throw new BadRequestException(
-//         `Étudiant avec l'ID ${idStudent} non trouvé. Vérifiez que vous êtes bien connecté en tant qu'étudiant.`
-//       );
-//     }
-
-//     console.log('✅ Étudiant trouvé:', studentExists);
-
-//     // 1. Vérifier que le cours existe
-//     const { data: course, error: courseError } = await supabase
-//       .from('cours')
-//       .select('*')
-//       .eq('id_cours', idCours)
-//       .single();
-
-//     if (courseError || !course) {
-//       throw new NotFoundException('Cours non trouvé');
-//     }
-
-//     console.log('✅ Cours trouvé:', course.titre_cours);
-
-//     // 2. Vérifier si déjà inscrit
-//     const { data: existing } = await supabase
-//       .from('student_cours')
-//       .select('*')
-//       .eq('id_cours', idCours)
-//       .eq('id_student', studentExists.id_student)
-//       .single();
-
-//     if (existing) {
-//       throw new BadRequestException('Vous êtes déjà inscrit à ce cours');
-//     }
-
-//     // 3. Pour les cours payants, vérifier le paiement
-//     if (course.type_cours === 'payant') {
-//       throw new BadRequestException(
-//         'Ce cours est payant. Veuillez passer par la page de paiement.',
-//       );
-//     }
-
-//     console.log('🔄 Tentative d\'inscription:', { id_student: studentExists.id_student, id_cours: idCours });
-
-//     // 4. Inscrire l'étudiant (cours gratuit)
-//     const { data: enrollment, error: enrollError } = await supabase
-//       .from('student_cours')
-//       .insert({
-//         id_student: studentExists.id_student,
-//         id_cours: idCours,
-//         date_inscription_cours: new Date().toISOString(),
-//         statut_cours: 'en_cours',
-//       })
-//       .select()
-//       .single();
-
-//     if (enrollError) {
-//       console.error('❌ Erreur insertion student_cours:', enrollError);
-//       throw new BadRequestException(
-//         `Erreur lors de l'inscription: ${enrollError.message}`,
-//       );
-//     }
-
-//     console.log('✅ Inscription réussie:', enrollment);
-
-//     return {
-//       message: 'Inscription réussie',
-//       enrollment,
-//     };
-//   } catch (error: any) {
-//     console.error('❌ enrollStudent error:', error);
-//     if (error.status) throw error;
-//     throw new BadRequestException(error.message || 'Erreur lors de l\'inscription');
-//   }
-// }
 
 
 async enrollStudent(idCours: number, idStudent: number) {
     const supabase = this.supabaseService.getClient();
 
     try {
-      console.log('🔍 ENROLLMENT - ID Student reçu:', idStudent, typeof idStudent);
+      console.log(' ENROLLMENT - ID Student reçu:', idStudent, typeof idStudent);
 
       // 0. Vérifier que l'étudiant existe dans la table student
       const { data: studentExists, error: studentError } = await supabase
@@ -579,7 +484,7 @@ async enrollStudent(idCours: number, idStudent: number) {
         .single();
 
       if (studentError || !studentExists) {
-        console.error('❌ Étudiant non trouvé:', studentError);
+        console.error(' Étudiant non trouvé:', studentError);
         throw new BadRequestException(
           `Étudiant avec l'ID ${idStudent} non trouvé. Vérifiez que vous êtes bien connecté en tant qu'étudiant.`
         );
@@ -678,56 +583,163 @@ async enrollStudent(idCours: number, idStudent: number) {
       throw new BadRequestException(error.message || 'Erreur lors de l\'inscription');
     }
   }
+  async paidEnrollStudent(idCours: number, idStudent: number) {
+    const supabase = this.supabaseService.getClient();
+
+    try {
+      console.log(' ENROLLMENT - ID Student reçu:', idStudent, typeof idStudent);
+
+      // 0. Vérifier que l'étudiant existe dans la table student
+      const { data: studentExists, error: studentError } = await supabase
+        .from('student')
+        .select('id_compte, id_student')
+        .eq('id_compte', idStudent)
+        .single();
+
+      if (studentError || !studentExists) {
+        console.error(' Étudiant non trouvé:', studentError);
+        throw new BadRequestException(
+          `Étudiant avec l'ID ${idStudent} non trouvé. Vérifiez que vous êtes bien connecté en tant qu'étudiant.`
+        );
+      }
+
+      console.log(' Étudiant trouvé:', studentExists);
+
+      // 1. Vérifier que le cours existe et récupérer l'id_formateur
+      const { data: course, error: courseError } = await supabase
+        .from('cours')
+        .select('*, id_formateur, titre_cours') //  Ajouter id_formateur et titre_cours
+        .eq('id_cours', idCours)
+        .single();
+
+      if (courseError || !course) {
+        throw new NotFoundException('Cours non trouvé');
+      }
+
+      console.log(' Cours trouvé:', course.titre_cours);
+
+      // 2. Vérifier si déjà inscrit
+      const { data: existing } = await supabase
+        .from('student_cours')
+        .select('*')
+        .eq('id_cours', idCours)
+        .eq('id_student', studentExists.id_student)
+        .single();
+
+      if (existing) {
+        throw new BadRequestException('Vous êtes déjà inscrit à ce cours');
+      }
+
+    
+      console.log(' Tentative d\'inscription:', { id_student: studentExists.id_student, id_cours: idCours });
+
+      // 4. Inscrire l'étudiant (cours gratuit)
+      const { data: enrollment, error: enrollError } = await supabase
+        .from('student_cours')
+        .insert({
+          id_student: studentExists.id_student,
+          id_cours: idCours,
+          date_inscription_cours: new Date().toISOString(),
+          statut_cours: 'en_cours',
+        })
+        .select()
+        .single();
+
+      if (enrollError) {
+        console.error(' Erreur insertion student_cours:', enrollError);
+        throw new BadRequestException(
+          `Erreur lors de l'inscription: ${enrollError.message}`,
+        );
+      }
+
+      console.log(' Inscription réussie:', enrollment);
+
+      // 5. NOUVEAU : Récupérer les informations de l'étudiant pour la notification
+      const { data: compteData, error: compteError } = await supabase
+        .from('compte')
+        .select('nom, prenom')
+        .eq('id_compte', idStudent)
+        .single();
+
+      const nomEtudiant = compteData 
+        ? `${compteData.prenom} ${compteData.nom}` 
+        : 'Un étudiant';
+
+      // 6. NOUVEAU : Créer une notification pour le formateur
+      if (course.id_formateur) {
+        try {
+          await this.notificationService.createNotification({
+            id_compte: course.id_formateur,
+            contenu: `${nomEtudiant} s'est inscrit à votre cours "${course.titre_cours}"`,
+            est_lu: false,
+          });
+          console.log(` Notification envoyée au formateur (ID: ${course.id_formateur})`);
+        } catch (notifError) {
+          console.error(' Erreur lors de la création de la notification:', notifError);
+          // Ne pas bloquer l'inscription si la notification échoue
+        }
+      }
+
+      return {
+        message: 'Inscription réussie',
+        enrollment,
+      };
+    } catch (error: any) {
+      console.error(' enrollStudent error:', error);
+      if (error.status) throw error;
+      throw new BadRequestException(error.message || 'Erreur lors de l\'inscription');
+    }
+  }
 
 
 // MODIFIER la méthode findOne existante pour inclure le statut d'inscription
-async findOne(id: number, idStudent?: number) {
-  const supabase = this.supabaseService.getClient();
+// async findOne(id: number, idStudent?: number) {
+//   const supabase = this.supabaseService.getClient();
 
-  // Récupérer le cours avec sa spécialité
-  const { data: cours, error: coursError } = await supabase
-    .from('cours')
-    .select(`
-      *,
-      specialite:id_specialite (
-        id_specialite,
-        intitule_specialite,
-        description_specialite
-      )
-    `)
-    .eq('id_cours', id)
-    .single();
+//   // Récupérer le cours avec sa spécialité
+//   const { data: cours, error: coursError } = await supabase
+//     .from('cours')
+//     .select(`
+//       *,
+//       specialite:id_specialite (
+//         id_specialite,
+//         intitule_specialite,
+//         description_specialite
+//       )
+//     `)
+//     .eq('id_cours', id)
+//     .single();
 
-  if (coursError || !cours) {
-    throw new Error(`Cours avec l'ID ${id} non trouvé`);
-  }
+//   if (coursError || !cours) {
+//     throw new Error(`Cours avec l'ID ${id} non trouvé`);
+//   }
 
-  // Vérifier si l'étudiant est inscrit
-  let isEnrolled = false;
-  let canAccessContent = false;
+//   // Vérifier si l'étudiant est inscrit
+//   let isEnrolled = false;
+//   let canAccessContent = false;
 
-  if (idStudent) {
-    const { data: enrollment } = await supabase
-      .from('student_cours')
-      .select('*')
-      .eq('id_cours', id)
-      .eq('id_student', idStudent)
-      .single();
+//   if (idStudent) {
+//     const { data: enrollment } = await supabase
+//       .from('student_cours')
+//       .select('*')
+//       .eq('id_cours', id)
+//       .eq('id_student', idStudent)
+//       .single();
 
-    isEnrolled = !!enrollment;
-    canAccessContent = isEnrolled;
-  }
+//     isEnrolled = !!enrollment;
+//     canAccessContent = isEnrolled;
+//   }
 
-  return {
-    ...cours,
-    specialite: cours.specialite?.intitule_specialite || 'Non spécifié',
-    isEnrolled,
-    canAccessContent,
-  };
-}
+//   return {
+//     ...cours,
+//     specialite: cours.specialite?.intitule_specialite || 'Non spécifié',
+//     isEnrolled,
+//     canAccessContent,
+//   };
+// }
 
 
-//====== NEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW for verifying if student enroller
+//====== for verifying if student enroller
 // Dans courses.service.ts, ajouter cette nouvelle méthode
 
 async getCourseWithEnrollmentStatus(idCours: number, idCompte?: number) {
@@ -792,11 +804,150 @@ async getCourseWithEnrollmentStatus(idCours: number, idCompte?: number) {
       enrollmentData,
     };
   } catch (error: any) {
-    console.error('❌ getCourseWithEnrollmentStatus error:', error);
+    console.error(' getCourseWithEnrollmentStatus error:', error);
     if (error.status) throw error;
     throw new BadRequestException(error.message || 'Erreur lors de la récupération du cours');
   }
 }
+
+
+ /**
+   *  Récupérer un cours par ID avec le VRAI nombre d'inscrits
+   */
+  async findOne(id: number) {
+    const supabase = this.supabaseService.getClient();
+
+    console.log(' Recherche de l\'cours ID:', id);
+
+    const { data: cours, error: coursError } = await supabase
+      .from('cours')
+      .select('*')
+      .eq('id_cours', id)
+      .single();
+
+    console.log(' cours trouvé:', cours);
+    console.log(' Erreur cours:', coursError);
+
+    if (coursError || !cours) {
+      console.error('cours non trouvé');
+      throw new Error(`cours avec l'ID ${id} non trouvé`);
+    }
+
+    //  Récupérer la spécialité
+    let specialiteNom = 'Non spécifié';
+    if (cours.id_specialite) {
+      const { data: specialiteData } = await supabase
+        .from('specialite')
+        .select('intitule_specialite')
+        .eq('id_specialite', cours.id_specialite)
+        .single();
+      
+      if (specialiteData) {
+        specialiteNom = specialiteData.intitule_specialite;
+      }
+    }
+
+    //  Récupérer les infos du formateur
+    let formateurData: {
+      id_formateur: number;
+      prenom: string;
+      nom: string;
+      ville: string;
+      specialite_principale: string;
+      annees_experience: number;
+      biographie: string;
+      type_formateur: string;
+      avatar_url?: string;
+    } | null = null;
+
+    if (cours.id_formateur) {
+      const { data: formateur, error: formateurError } = await supabase
+        .from('formateur')
+        .select(`
+          id_formateur,
+          nom_formateur,
+          prenom_formateur,
+          ville_formateur,
+          specialite_principale,
+          annees_experience,
+          type_formateur,
+          biographie_artisanale,
+          compte:id_compte (
+            avatar_url
+          )
+        `)
+        .eq('id_formateur', cours.id_formateur)
+        .single();
+      
+      console.log(' Formateur trouvé:', formateur);
+      console.log(' Erreur formateur:', formateurError);
+      
+      if (formateur && !formateurError) {
+        let avatarUrl: string | undefined = undefined;
+        
+        // @ts-ignore
+        const avatarFromCompte = formateur.compte?.avatar_url;
+        
+        if (avatarFromCompte) {
+          const avatarTrimmed = avatarFromCompte.trim();
+          
+          if (avatarTrimmed.startsWith('http')) {
+            avatarUrl = avatarTrimmed;
+          } else if (avatarTrimmed) {
+            const { data: urlData } = supabase.storage
+              .from('avatar')
+              .getPublicUrl(avatarTrimmed);
+            avatarUrl = urlData.publicUrl;
+          }
+        }
+
+        console.log(' Avatar URL:', avatarUrl);
+
+        formateurData = {
+          id_formateur: formateur.id_formateur,
+          prenom: formateur.prenom_formateur.trim(),
+          nom: formateur.nom_formateur.trim(),
+          ville: formateur.ville_formateur.trim(),
+          specialite_principale: formateur.specialite_principale?.trim() || 'Non spécifié',
+          annees_experience: formateur.annees_experience,
+          biographie: formateur.biographie_artisanale || '',
+          type_formateur: formateur.type_formateur,
+          avatar_url: avatarUrl,
+        };
+
+        console.log(' Formateur mappé:', formateurData);
+      }
+    }
+
+    //  Compter les inscriptions RÉELLES depuis student_cours
+    const { count, error: countError } = await supabase
+      .from('student_cours')
+      .select('*', { count: 'exact', head: true })
+      .eq('id_cours', id);
+
+    if (countError) {
+      console.error(' Erreur comptage inscriptions:', countError);
+    }
+
+    const enrolledStudents = count || 0;
+
+    console.log(`cours ${id}:`, {
+      nombre_place_max: cours.nombre_place_max,
+      enrolledStudents: enrolledStudents,
+      placesRestantes: cours.nombre_place_max - enrolledStudents
+    });
+
+    const response = {
+      ...cours,
+      specialite: specialiteNom,
+      enrolledStudents: enrolledStudents,
+      formateur: formateurData,
+    };
+
+    console.log(' Réponse finale:', response);
+    return response;
+  }
+
 
 
 }

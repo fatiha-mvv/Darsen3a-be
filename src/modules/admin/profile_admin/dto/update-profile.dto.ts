@@ -1,4 +1,3 @@
-// src/modules/admin/profile_admin/dto/update-profile.dto.ts
 import { IsEmail, IsOptional, IsString, MinLength, MaxLength } from 'class-validator';
 
 export class UpdateProfileDto {

@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { Atelier } from './atelier.entity';
 
-@Entity('formateur') // ou le nom exact de votre table
+@Entity('formateur') 
 export class Formateur {
   @PrimaryGeneratedColumn()
   id_formateur: number;

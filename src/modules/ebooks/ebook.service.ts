@@ -553,7 +553,6 @@ async downloadFreeEbook(ebookId: number, studentId: number, token: string) {
             // Construire le nom de l'étudiant
             let studentName = compte?.username || 'Un étudiant';
             
-            // Si la table student a des colonnes nom/prenom, les utiliser
             if (student.nom_student && student.prenom_student) {
               studentName = `${student.prenom_student} ${student.nom_student}`;
             } else if (student.prenom && student.nom) {
@@ -594,5 +593,246 @@ async downloadFreeEbook(ebookId: number, studentId: number, token: string) {
     throw new BadRequestException(`Erreur lors du téléchargement: ${error.message}`);
   }
 }
+
+async downloadPaidEbook(ebookId: number, studentId: number) {
+  const client = this.supabaseService.getClient();
+
+  try {
+  
+
+    // 4. Vérifier que l'étudiant existe dans la table student
+    const { data: student, error: studentError } = await client
+      .from('student')
+      .select('*')
+      .eq('id_compte', studentId)
+      .single();
+
+    if (studentError || !student) {
+      throw new BadRequestException('Étudiant non trouvé');
+    }
+
+    // 5. Récupérer le compte pour avoir le username
+    const { data: compte, error: compteError } = await client
+      .from('compte')
+      .select('username, email')
+      .eq('id_compte', studentId)
+      .single();
+
+    // 6. Récupérer l'ebook et vérifier qu'il est gratuit + récupérer le formateur
+    const { data: ebook, error: ebookError } = await client
+      .from('ebook')
+      .select('*, formateur:id_formateur(id_formateur, id_compte)')
+      .eq('id_ebook', ebookId)
+      .single();
+
+    if (ebookError || !ebook) {
+      throw new BadRequestException('E-book non trouvé');
+    }
+
+    // 7. Vérifier si l'étudiant a déjà téléchargé cet ebook
+    const { data: existingDownload } = await client
+      .from('student_ebook')
+      .select('*')
+      .eq('id_student', student.id_student)
+      .eq('id_ebook', ebookId)
+      .single();
+
+    // 8. Enregistrer le téléchargement s'il n'existe pas déjà
+    if (!existingDownload) {
+      const { error: insertError } = await client
+        .from('student_ebook')
+        .insert([{
+          id_student: student.id_student,
+          id_ebook: ebookId
+        }]);
+
+      if (insertError) {
+        console.error('Erreur insertion student_ebook:', insertError);
+      } else {
+        //  Créer une notification pour le formateur
+        try {
+          const formateurIdCompte = ebook.formateur?.id_compte;
+          
+          if (formateurIdCompte) {
+            // Construire le nom de l'étudiant
+            let studentName = compte?.username || 'Un étudiant';
+            
+            if (student.nom_student && student.prenom_student) {
+              studentName = `${student.prenom_student} ${student.nom_student}`;
+            } else if (student.prenom && student.nom) {
+              studentName = `${student.prenom} ${student.nom}`;
+            }
+
+            const notificationContent = `${studentName} a téléchargé votre e-book gratuit "${ebook.titre_ebook}"`;
+
+            await this.notificationService.createNotification({
+              id_compte: formateurIdCompte,
+              contenu: notificationContent,
+              est_lu: false,
+            });
+
+            console.log(' Notification créée pour le formateur');
+          }
+        } catch (notifError) {
+          console.error(' Erreur création notification:', notifError);
+          // On ne bloque pas le téléchargement si la notification échoue
+        }
+      }
+    }
+
+    // 9. Retourner les informations de l'ebook avec l'URL de téléchargement
+    return {
+      id_ebook: ebook.id_ebook,
+      titre_ebook: ebook.titre_ebook,
+      ebook_file: ebook.ebook_file,
+      format_ebook: ebook.format_ebook,
+      already_downloaded: !!existingDownload
+    };
+
+  } catch (error: any) {
+    console.error('Service downloadFreeEbook error:', error);
+    if (error instanceof UnauthorizedException || error instanceof BadRequestException) {
+      throw error;
+    }
+    throw new BadRequestException(`Erreur lors du téléchargement: ${error.message}`);
+  }
+}
+
+  /**
+   *  Récupérer un ebook par ID avec le VRAI nombre d'inscrits
+   */
+  async findOne(id: number) {
+    const supabase = this.supabaseService.getClient();
+
+    console.log(' Recherche de l\'ebook ID:', id);
+
+    const { data: ebook, error: ebookError } = await supabase
+      .from('ebook')
+      .select('*')
+      .eq('id_ebook', id)
+      .single();
+
+    console.log('📊 ebook trouvé:', ebook);
+    console.log('❌ Erreur ebook:', ebookError);
+
+    if (ebookError || !ebook) {
+      console.error('❌ ebook non trouvé');
+      throw new Error(`ebook avec l'ID ${id} non trouvé`);
+    }
+
+    // ✅ Récupérer la spécialité
+    let specialiteNom = 'Non spécifié';
+    if (ebook.id_specialite) {
+      const { data: specialiteData } = await supabase
+        .from('specialite')
+        .select('intitule_specialite')
+        .eq('id_specialite', ebook.id_specialite)
+        .single();
+      
+      if (specialiteData) {
+        specialiteNom = specialiteData.intitule_specialite;
+      }
+    }
+
+    // ✅ Récupérer les infos du formateur
+    let formateurData: {
+      id_formateur: number;
+      prenom: string;
+      nom: string;
+      ville: string;
+      specialite_principale: string;
+      annees_experience: number;
+      biographie: string;
+      type_formateur: string;
+      avatar_url?: string;
+    } | null = null;
+
+    if (ebook.id_formateur) {
+      const { data: formateur, error: formateurError } = await supabase
+        .from('formateur')
+        .select(`
+          id_formateur,
+          nom_formateur,
+          prenom_formateur,
+          ville_formateur,
+          specialite_principale,
+          annees_experience,
+          type_formateur,
+          biographie_artisanale,
+          compte:id_compte (
+            avatar_url
+          )
+        `)
+        .eq('id_formateur', ebook.id_formateur)
+        .single();
+      
+      console.log('👤 Formateur trouvé:', formateur);
+      console.log('❌ Erreur formateur:', formateurError);
+      
+      if (formateur && !formateurError) {
+        let avatarUrl: string | undefined = undefined;
+        
+        // @ts-ignore
+        const avatarFromCompte = formateur.compte?.avatar_url;
+        
+        if (avatarFromCompte) {
+          const avatarTrimmed = avatarFromCompte.trim();
+          
+          if (avatarTrimmed.startsWith('http')) {
+            avatarUrl = avatarTrimmed;
+          } else if (avatarTrimmed) {
+            const { data: urlData } = supabase.storage
+              .from('avatar')
+              .getPublicUrl(avatarTrimmed);
+            avatarUrl = urlData.publicUrl;
+          }
+        }
+
+        console.log('🖼️ Avatar URL:', avatarUrl);
+
+        formateurData = {
+          id_formateur: formateur.id_formateur,
+          prenom: formateur.prenom_formateur.trim(),
+          nom: formateur.nom_formateur.trim(),
+          ville: formateur.ville_formateur.trim(),
+          specialite_principale: formateur.specialite_principale?.trim() || 'Non spécifié',
+          annees_experience: formateur.annees_experience,
+          biographie: formateur.biographie_artisanale || '',
+          type_formateur: formateur.type_formateur,
+          avatar_url: avatarUrl,
+        };
+
+        console.log('✅ Formateur mappé:', formateurData);
+      }
+    }
+
+    // ✅ Compter les inscriptions RÉELLES depuis student_ebook
+    const { count, error: countError } = await supabase
+      .from('student_ebook')
+      .select('*', { count: 'exact', head: true })
+      .eq('id_ebook', id);
+
+    if (countError) {
+      console.error('❌ Erreur comptage inscriptions:', countError);
+    }
+
+    const enrolledStudents = count || 0;
+
+    console.log(`📊 ebook ${id}:`, {
+      nombre_place_max: ebook.nombre_place_max,
+      enrolledStudents: enrolledStudents,
+      placesRestantes: ebook.nombre_place_max - enrolledStudents
+    });
+
+    const response = {
+      ...ebook,
+      specialite: specialiteNom,
+      enrolledStudents: enrolledStudents,
+      formateur: formateurData,
+    };
+
+    console.log('✅ Réponse finale:', response);
+    return response;
+  }
 
 }

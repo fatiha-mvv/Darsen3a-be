@@ -1,4 +1,3 @@
-// src/modules/admin/profile_admin/profile_admin.controller.ts
 import {
   Controller,
   Get,

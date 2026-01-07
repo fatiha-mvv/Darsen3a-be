@@ -7,7 +7,7 @@ import { Roles } from '../../auth/decorators/roles.decorator';
 export class UserManagementController {
   constructor(private userManagementService: UserManagementService) {}
 
-  // Dans admin.controller.ts
+  
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
 @Get('users')

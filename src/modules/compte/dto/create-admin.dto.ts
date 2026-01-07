@@ -12,7 +12,7 @@ export class CreateCompteDto {
   password: string;
 
   @IsNotEmpty({ message: 'Le type de compte est obligatoire' })
-  type_compte: string; // admin | trainer | student
+  type_compte: string; 
 
   @IsOptional()
   statut?: string;

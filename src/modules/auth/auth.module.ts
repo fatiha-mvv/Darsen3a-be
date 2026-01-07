@@ -18,6 +18,6 @@ import { RolesGuard } from './guards/roles.guard';
   providers: [AuthService, SupabaseService ,JwtAuthGuard,
     RolesGuard],
   controllers: [AuthController],
-  exports: [AuthService, JwtAuthGuard, RolesGuard,JwtModule], // Export pour utilisation dans d'autres modules
+  exports: [AuthService, JwtAuthGuard, RolesGuard,JwtModule], 
 })
 export class AuthModule {}

@@ -20,16 +20,16 @@ async getAllUsers(): Promise<any[]> {
       formateur:formateur(nom_formateur, prenom_formateur),
       student:student(nom_apprenant, prenom_apprenant)
     `)
-    .in('statut', ['active', 'deactive'])   // ✅ uniquement comptes actifs ou désactivés
-    .neq('type_compte', 'admin')            // ✅ exclure les comptes admin
+    .in('statut', ['active', 'deactive'])   //  uniquement comptes actifs ou désactivés
+    .neq('type_compte', 'admin')            //  exclure les comptes admin
     .order('id_compte', { ascending: true });
 
   if (error) {
-    console.error("❌ Erreur Supabase (getAllUsers):", error);
+    console.error("Erreur Supabase (getAllUsers):", error);
     throw new UnauthorizedException("Erreur lors de la récupération des utilisateurs");
   }
 
-  console.log(`✅ ${comptes.length} comptes trouvés.`);
+  console.log(`${comptes.length} comptes trouvés.`);
 
   const users = comptes.map(compte => {
     // Vérifier si les relations sont des tableaux
@@ -59,13 +59,6 @@ async getAllUsers(): Promise<any[]> {
     };
   });
 
-  console.log("🎯 Données simplifiées prêtes à être renvoyées.");
-  
-  // Debug: Afficher un échantillon des données
-  if (users.length > 0) {
-    console.log("📊 Échantillon des données:", users.slice(0, 2));
-  }
-  
   return users;
 }
 

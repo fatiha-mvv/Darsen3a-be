@@ -5,7 +5,7 @@ import { SupabaseService } from '../../../supabase/supabase.service';
 
 
 @Module({
-  imports: [], // Plus besoin de JwtModule ici
+  imports: [], 
   controllers: [UserManagementController],
   providers: [UserManagementService, SupabaseService],
   exports: [UserManagementService],

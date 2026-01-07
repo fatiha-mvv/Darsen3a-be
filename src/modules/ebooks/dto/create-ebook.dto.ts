@@ -1,4 +1,3 @@
-// src/modules/ebook/dto/create-ebook.dto.ts
 import {
   IsNotEmpty,
   IsString,
@@ -45,8 +44,6 @@ export class CreateEbookDto {
   @IsOptional()
   @IsString()
   taille_ebook?: string;
-
-  // === NOUVEAUX CHAMPS ===
 
   @IsNotEmpty({ message: 'Le type de l\'e-book est requis' })
   @IsIn(['gratuit', 'payant'], { message: 'Le type doit être "gratuit" ou "payant"' })
