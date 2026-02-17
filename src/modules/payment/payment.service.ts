@@ -23,6 +23,7 @@ export class PaymentService {
   async initiatePayment(createPaymentDto: CreatePaymentDto) {
     const { amount, contentType, contentId, studentId, formateurId } = createPaymentDto;
 
+    
     // Calculer la commission et le montant formateur
     const commissionPlateforme = amount * this.commissionRate;
     const montantFormateur = amount - commissionPlateforme;
